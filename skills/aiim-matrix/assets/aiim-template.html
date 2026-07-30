@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>__AIIM_TITLE__ — AIIM stakeholder matrix</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-1: #fcfcfb;
+    --page: #f9f9f7;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --axis: #c3c2b7;
+    --border: rgba(11,11,11,0.10);
+    --influence: #d03b3b;   /* AIIM convention: red circle = influential */
+    --access: #0ca30c;      /* AIIM convention: green circle = direct relationship */
+    --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
+    --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#e34948;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --surface-1:#1a1a19; --page:#0d0d0d; --ink:#ffffff; --ink-2:#c3c2b7;
+      --muted:#898781; --grid:#2c2c2a; --axis:#383835; --border:rgba(255,255,255,0.12);
+      --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
+      --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 14px; line-height: 1.45;
+  }
+  header { max-width: 1200px; margin: 0 auto; padding: 28px 24px 4px; }
+  header h1 { font-size: 21px; margin: 0 0 4px; }
+  header .objective { color: var(--ink-2); max-width: 860px; }
+  header .objective b { color: var(--ink); }
+  header .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 12px 24px 60px; }
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    padding: 10px 0 14px;
+  }
+  .toolbar .spacer { flex: 1; }
+  .toolbar label.tog {
+    display: inline-flex; align-items: center; gap: 5px;
+    color: var(--ink-2); cursor: pointer; padding: 4px 8px;
+    border-radius: 6px; border: 1px solid transparent;
+  }
+  .toolbar label.tog:hover { border-color: var(--border); }
+  button {
+    font: inherit; color: var(--ink); background: var(--surface-1);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 12px; cursor: pointer;
+  }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--ink); color: var(--page); border-color: var(--ink); }
+  .layout { display: grid; grid-template-columns: minmax(0,1fr) 300px; gap: 18px; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+  .panel-card {
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+  }
+  #chartbox { position: relative; }
+  svg { display: block; width: 100%; height: auto; user-select: none; }
+  .dot { cursor: grab; }
+  .dot:active { cursor: grabbing; }
+  .dot-label { font-size: 11.5px; fill: var(--ink); paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; pointer-events: none; }
+  .quad-hint { font-size: 10.5px; fill: var(--muted); font-style: italic; pointer-events: none; }
+  .axis-label { font-size: 12px; fill: var(--ink-2); }
+  .axis-end { font-size: 11px; fill: var(--muted); }
+  #tooltip {
+    position: absolute; z-index: 30; max-width: 320px; display: none;
+    background: var(--surface-1); border: 1px solid var(--border);
+    border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.14);
+    padding: 12px 14px; pointer-events: none;
+  }
+  #tooltip.pinned { pointer-events: auto; }
+  #tooltip h3 { margin: 0 0 2px; font-size: 14px; }
+  #tooltip .ttype { color: var(--muted); font-size: 11.5px; margin-bottom: 6px; }
+  #tooltip .badges { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+  .badge { font-size: 10.5px; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--ink-2); }
+  .badge.inf { border-color: var(--influence); color: var(--influence); }
+  .badge.acc { border-color: var(--access); color: var(--access); }
+  #tooltip p { margin: 6px 0; color: var(--ink-2); font-size: 12.5px; }
+  #tooltip p b { color: var(--ink); }
+  #tooltip .ev { margin-top: 6px; }
+  #tooltip .ev a { display: block; color: var(--s1); font-size: 12px; text-decoration: none; margin: 2px 0; }
+  #tooltip .ev a:hover { text-decoration: underline; }
+  #tooltip .hint { color: var(--muted); font-size: 10.5px; margin-top: 8px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 10px 4px 0; color: var(--ink-2); font-size: 12px; }
+  .legend .item { display: inline-flex; align-items: center; gap: 6px; }
+  .chip { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .ring { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 2px solid; }
+  .dash { width: 22px; border-top: 2px dashed var(--ink-2); display: inline-block; }
+  #parking h2, #editor h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 8px; }
+  #parking .pk {
+    border: 1px dashed var(--axis); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; cursor: pointer;
+  }
+  #parking .pk:hover { border-color: var(--muted); }
+  #parking .pk b { font-size: 13px; }
+  #parking .pk .why { color: var(--ink-2); font-size: 12px; }
+  #parking .empty { color: var(--muted); font-size: 12.5px; }
+  #editor { display: none; }
+  #editor.open { display: block; }
+  #editor label { display: block; font-size: 11.5px; color: var(--muted); margin: 10px 0 3px; }
+  #editor input[type=text], #editor input[type=url], #editor select, #editor textarea {
+    width: 100%; font: inherit; font-size: 13px; color: var(--ink);
+    background: var(--page); border: 1px solid var(--border); border-radius: 7px; padding: 6px 8px;
+  }
+  #editor textarea { min-height: 64px; resize: vertical; }
+  #editor .row { display: flex; gap: 8px; align-items: center; }
+  #editor .checks { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; color: var(--ink-2); }
+  #editor .checks label { display: inline-flex; align-items: center; gap: 5px; margin: 0; font-size: 12.5px; color: var(--ink-2); }
+  #editor .evrow { display: grid; grid-template-columns: 1fr 1fr 24px; gap: 6px; margin-top: 6px; }
+  #editor .evrow button { padding: 2px 6px; border-radius: 6px; }
+  #editor .btns { display: flex; gap: 8px; margin-top: 14px; }
+  #editor .danger { color: var(--influence); border-color: var(--influence); }
+  #note { color: var(--muted); font-size: 11.5px; margin-top: 10px; }
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 11.5px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<script id="aiim-data" type="application/json">__AIIM_DATA__</script>
+
+<header>
+  <h1 id="h-title"></h1>
+  <div class="objective"><b>Policy objective:</b> <span id="h-objective"></span></div>
+  <div class="meta" style="margin-top:6px;max-width:860px;"><b>Reading the axes:</b>
+    <i>Alignment</i> = how far they agree with this objective and approach ·
+    <i>Interest</i> = how much of a priority the issue is for them — engagement for <em>or against</em>, not support.
+    An active opponent sits bottom-right, not bottom-left.</div>
+  <div class="meta" id="h-meta"></div>
+</header>
+
+<div class="wrap">
+  <div class="toolbar">
+    <label class="tog"><input type="checkbox" id="tg-labels" checked> Labels</label>
+    <label class="tog"><input type="checkbox" id="tg-rings" checked> Influence / access circles</label>
+    <label class="tog"><input type="checkbox" id="tg-paths"> Change pathways</label>
+    <span class="spacer"></span>
+    <button id="btn-add">+ Add actor</button>
+    <button id="btn-json">Export JSON</button>
+    <button id="btn-png">Download PNG</button>
+    <button id="btn-html" class="primary">Save updated page</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="panel-card" id="chartbox">
+        <svg id="svg" viewBox="0 0 900 640" role="img" aria-label="Alignment, Interest and Influence Matrix"></svg>
+        <div id="tooltip"></div>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div>
+      <div class="panel-card" id="parking">
+        <h2>Parking lot — needs evidence</h2>
+        <div id="parking-list"></div>
+      </div>
+      <div class="panel-card" id="editor" style="margin-top:14px;">
+        <h2>Edit actor</h2>
+        <div id="editor-body"></div>
+      </div>
+      <div id="note">Drag actors to reposition them. Hover for positionality and sources; click a dot to pin its card and edit. Changes live only on this page until you press “Save updated page”, which downloads a copy of this file with your edits baked in.</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Method: Alignment, Interest and Influence Matrix (AIIM) — E. Mendizabal, RAPID/ODI.
+  Red circle = most influential on the policy process · green circle = direct relationship (accessible) ·
+  dashed arrow = desired pathway of change.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  let data;
+  try { data = JSON.parse($("#aiim-data").textContent); }
+  catch (e) { data = { title: "AIIM matrix", objective: "", actors: [] }; }
+  data.actors = data.actors || [];
+  data.types = data.types || [...new Set(data.actors.map(a => a.type || "Other"))];
+
+  const PALETTE = ["--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+  const colorFor = (type) => {
+    const i = data.types.indexOf(type);
+    return `var(${PALETTE[(i < 0 ? data.types.length : i) % PALETTE.length]})`;
+  };
+
+  // ---- header ----
+  $("#h-title").textContent = data.title || "AIIM stakeholder matrix";
+  document.title = (data.title || "AIIM") + " — AIIM stakeholder matrix";
+  $("#h-objective").textContent = data.objective || "";
+  $("#h-meta").textContent = [data.place, data.date ? "Prepared " + data.date : null]
+    .filter(Boolean).join(" · ");
+
+  // ---- geometry ----
+  const P = { x: 84, y: 26, w: 780, h: 520 };            // plot area in viewBox units
+  const X = (v) => P.x + (v / 100) * P.w;                 // interest 0..100
+  const Y = (v) => P.y + (1 - v / 100) * P.h;             // alignment 0..100
+  const XI = (px) => Math.min(100, Math.max(0, ((px - P.x) / P.w) * 100));
+  const YI = (px) => Math.min(100, Math.max(0, (1 - (px - P.y) / P.h) * 100));
+
+  const svg = $("#svg");
+  let pinned = null;      // actor id whose card is pinned
+  let selected = null;    // actor id in the editor
+
+  function render() {
+    const showLabels = $("#tg-labels").checked;
+    const showRings = $("#tg-rings").checked;
+    const showPaths = $("#tg-paths").checked;
+    const plotted = data.actors.filter(a => !a.parked);
+
+    let s = "";
+    s += `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="var(--ink-2)"/></marker></defs>`;
+    // frame + quadrant grid
+    s += `<rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" fill="var(--surface-1)" stroke="var(--axis)"/>`;
+    s += `<line x1="${P.x + P.w/2}" y1="${P.y}" x2="${P.x + P.w/2}" y2="${P.y + P.h}" stroke="var(--grid)"/>`;
+    s += `<line x1="${P.x}" y1="${P.y + P.h/2}" x2="${P.x + P.w}" y2="${P.y + P.h/2}" stroke="var(--grid)"/>`;
+    // axes labels
+    s += `<text class="axis-label" x="${P.x + P.w/2}" y="${P.y + P.h + 40}" text-anchor="middle">Interest (engagement — for or against) →</text>`;
+    s += `<text class="axis-label" transform="translate(${P.x - 56} ${P.y + P.h/2}) rotate(-90)" text-anchor="middle">Alignment →</text>`;
+    s += `<text class="axis-end" x="${P.x}" y="${P.y + P.h + 20}">Low</text>`;
+    s += `<text class="axis-end" x="${P.x + P.w}" y="${P.y + P.h + 20}" text-anchor="end">High</text>`;
+    s += `<text class="axis-end" x="${P.x - 12}" y="${P.y + 10}" text-anchor="end">High</text>`;
+    s += `<text class="axis-end" x="${P.x - 12}" y="${P.y + P.h}" text-anchor="end">Low</text>`;
+    // quadrant strategy hints (from the AIIM guidance)
+    s += `<text class="quad-hint" x="${P.x + 10}" y="${P.y + 18}">Aligned but disengaged — raise the issue’s importance</text>`;
+    s += `<text class="quad-hint" x="${P.x + P.w - 10}" y="${P.y + 18}" text-anchor="end">Allies — build alliances &amp; communities of practice</text>`;
+    s += `<text class="quad-hint" x="${P.x + 10}" y="${P.y + P.h - 8}">Unaware / indifferent — communicate &amp; inform</text>`;
+    s += `<text class="quad-hint" x="${P.x + P.w - 10}" y="${P.y + P.h - 8}" text-anchor="end">Opponents — challenge, lobby, negotiate, neutralise</text>`;
+
+    // pathways under dots
+    if (showPaths) {
+      for (const a of plotted) {
+        if (!a.pathway) continue;
+        if (a.pathway.hold) {
+          s += `<circle cx="${X(a.interest)}" cy="${Y(a.alignment)}" r="26" fill="none" stroke="var(--ink-2)" stroke-dasharray="4 4"/>`;
+        } else if (a.pathway.to) {
+          const x1 = X(a.interest), y1 = Y(a.alignment), x2 = X(a.pathway.to.interest), y2 = Y(a.pathway.to.alignment);
+          s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--ink-2)" stroke-width="1.6" stroke-dasharray="5 5" marker-end="url(#arr)"/>`;
+        }
+      }
+    }
+
+    // dots — collision-aware label placement (tries below, above, right, left; avoids
+    // other labels and other dots, so crowded quadrants stay legible)
+    const obstacles = plotted.map(a => {
+      const r = (a.influential && a.accessible) ? 22 : (a.influential || a.accessible) ? 17 : 10;
+      const cx = X(a.interest), cy = Y(a.alignment);
+      return { x0: cx - r, x1: cx + r, y0: cy - r, y1: cy + r };
+    });
+    const collides = (b) => obstacles.some(o => o.x1 > b.x0 && b.x1 > o.x0 && o.y1 > b.y0 && b.y1 > o.y0);
+    const labelPos = (cx, cy, off, text) => {
+      const w = Math.max(30, text.length * 6.4);
+      const d = off * 0.75;
+      const cands = [
+        { x: cx, y: cy + off, anchor: "middle" },
+        { x: cx, y: cy - off + 12, anchor: "middle" },
+        { x: cx + off + 2, y: cy + 4, anchor: "start" },
+        { x: cx - off - 2, y: cy + 4, anchor: "end" },
+        { x: cx + d, y: cy + off + 6, anchor: "start" },
+        { x: cx - d, y: cy + off + 6, anchor: "end" },
+        { x: cx + d, y: cy - off + 6, anchor: "start" },
+        { x: cx - d, y: cy - off + 6, anchor: "end" },
+        { x: cx, y: cy + off + 14, anchor: "middle" },
+        { x: cx, y: cy - off - 2, anchor: "middle" },
+        { x: cx + off + 16, y: cy + 4, anchor: "start" },
+        { x: cx - off - 16, y: cy + 4, anchor: "end" },
+      ];
+      for (const c of cands) {
+        const x0 = c.anchor === "middle" ? c.x - w / 2 : (c.anchor === "start" ? c.x : c.x - w);
+        const box = { x0, x1: x0 + w, y0: c.y - 11, y1: c.y + 3 };
+        if (box.x0 < 4 || box.x1 > P.x + P.w + 34 || box.y0 < P.y - 6 || box.y1 > P.y + P.h + 18) continue;
+        if (!collides(box)) { obstacles.push(box); return c; }
+      }
+      const c = cands[0];
+      obstacles.push({ x0: c.x - w / 2, x1: c.x + w / 2, y0: c.y - 11, y1: c.y + 3 });
+      return c;
+    };
+    for (const a of plotted) {
+      const cx = X(a.interest), cy = Y(a.alignment);
+      let rings = "";
+      if (showRings && a.influential) rings += `<circle r="15" fill="none" stroke="var(--influence)" stroke-width="2.4"/>`;
+      if (showRings && a.accessible)  rings += `<circle r="${a.influential ? 20 : 15}" fill="none" stroke="var(--access)" stroke-width="2.4"/>`;
+      const off = (a.influential || a.accessible) ? 33 : 22;
+      let label = "";
+      if (showLabels) {
+        const t = a.short || a.name;
+        const c = labelPos(cx, cy, off, t);
+        label = `<text class="dot-label" x="${c.x - cx}" y="${c.y - cy}" text-anchor="${c.anchor}">${esc(t)}</text>`;
+      }
+      s += `<g class="dot" data-id="${esc(a.id)}" transform="translate(${cx} ${cy})">
+              ${rings}
+              <circle r="8" fill="${colorFor(a.type)}" stroke="var(--surface-1)" stroke-width="2"/>
+              <circle r="17" fill="transparent"/>
+              ${label}
+            </g>`;
+    }
+    svg.innerHTML = s;
+    renderLegend();
+    renderParking();
+    bindDots();
+  }
+
+  function renderLegend() {
+    let s = data.types.map(t =>
+      `<span class="item"><span class="chip" style="background:${colorFor(t)}"></span>${esc(t)}</span>`).join("");
+    s += `<span class="item"><span class="ring" style="border-color:var(--influence)"></span>Most influential</span>`;
+    s += `<span class="item"><span class="ring" style="border-color:var(--access)"></span>Direct relationship</span>`;
+    s += `<span class="item"><span class="dash"></span>Desired pathway</span>`;
+    $("#legend").innerHTML = s;
+  }
+
+  function renderParking() {
+    const parked = data.actors.filter(a => a.parked);
+    $("#parking-list").innerHTML = parked.length
+      ? parked.map(a => `<div class="pk" data-id="${esc(a.id)}"><b>${esc(a.name)}</b><div class="why">${esc(a.positionality || "Position unknown — evidence needed.")}</div></div>`).join("")
+      : `<div class="empty">Empty — every actor is plotted with evidence. Actors whose behaviour you can’t yet evidence belong here, not off the map.</div>`;
+    document.querySelectorAll("#parking .pk").forEach(el => {
+      el.addEventListener("click", () => { openEditor(el.dataset.id); });
+    });
+  }
+
+  // ---- tooltip ----
+  const tip = $("#tooltip");
+  function tipHTML(a) {
+    const badges = [
+      a.influential ? `<span class="badge inf">Most influential</span>` : "",
+      a.accessible ? `<span class="badge acc">Direct relationship</span>` : "",
+      a.confidence ? `<span class="badge">Evidence: ${esc(a.confidence)}</span>` : "",
+    ].join("");
+    const ev = (a.evidence || []).map(e =>
+      e.url ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">↗ ${esc(e.label || e.url)}</a>`
+            : `<span style="font-size:12px;color:var(--ink-2)">• ${esc(e.label)}</span>`).join("");
+    return `<h3>${esc(a.name)}</h3><div class="ttype">${esc(a.type || "")}</div>
+      <div class="badges">${badges}</div>
+      ${a.positionality ? `<p><b>Position:</b> ${esc(a.positionality)}</p>` : ""}
+      ${a.action ? `<p><b>Suggested approach:</b> ${esc(a.action)}</p>` : ""}
+      ${a.pathway && a.pathway.note ? `<p><b>Pathway:</b> ${esc(a.pathway.note)}</p>` : ""}
+      ${ev ? `<div class="ev">${ev}</div>` : ""}
+      <div class="hint">${pinned === a.id ? "Click elsewhere to unpin" : "Click to pin & edit"}</div>`;
+  }
+  function showTip(a, evt) {
+    tip.innerHTML = tipHTML(a);
+    tip.style.display = "block";
+    const box = $("#chartbox").getBoundingClientRect();
+    let x = evt.clientX - box.left + 14, y = evt.clientY - box.top + 10;
+    if (x + 330 > box.width) x = Math.max(6, x - 350);
+    if (y + tip.offsetHeight > box.height) y = Math.max(6, box.height - tip.offsetHeight - 8);
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+    tip.classList.toggle("pinned", pinned === a.id);
+  }
+  function hideTip() { if (!pinned) tip.style.display = "none"; }
+
+  // ---- drag + hover binding ----
+  function bindDots() {
+    const pt = svg.createSVGPoint();
+    const toSVG = (evt) => { pt.x = evt.clientX; pt.y = evt.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+    document.querySelectorAll(".dot").forEach(g => {
+      const id = g.dataset.id;
+      const actor = () => data.actors.find(a => a.id === id);
+      let dragging = false, moved = false;
+      g.addEventListener("pointerdown", (evt) => {
+        dragging = true; moved = false; g.setPointerCapture(evt.pointerId);
+      });
+      g.addEventListener("pointermove", (evt) => {
+        const a = actor(); if (!a) return;
+        if (dragging) {
+          const p = toSVG(evt);
+          const ni = Math.round(XI(p.x)), na = Math.round(YI(p.y));
+          if (ni !== a.interest || na !== a.alignment) moved = true;
+          a.interest = ni; a.alignment = na;
+          g.setAttribute("transform", `translate(${X(ni)} ${Y(na)})`);
+          if (pinned === id || tip.style.display === "block") showTip(a, evt);
+        } else if (!pinned) showTip(a, evt);
+        else if (pinned === id) showTip(a, evt);
+      });
+      g.addEventListener("pointerup", (evt) => {
+        dragging = false;
+        const a = actor(); if (!a) return;
+        if (moved) { render(); if (selected === id) openEditor(id); }
+        else {
+          pinned = (pinned === id) ? null : id;
+          if (pinned) { showTip(a, evt); openEditor(id); } else hideTip();
+        }
+      });
+      g.addEventListener("pointerleave", () => { if (!dragging) hideTip(); });
+    });
+  }
+  svg.addEventListener("pointerdown", (evt) => {
+    if (evt.target === svg || evt.target.tagName === "rect") { pinned = null; hideTip(); }
+  });
+
+  // ---- editor ----
+  function openEditor(id) {
+    selected = id;
+    const a = data.actors.find(x => x.id === id);
+    if (!a) return;
+    $("#editor").classList.add("open");
+    a.evidence = a.evidence || [];
+    const typeOpts = data.types.map(t => `<option ${t === a.type ? "selected" : ""}>${esc(t)}</option>`).join("");
+    $("#editor-body").innerHTML = `
+      <label>Name</label><input type="text" id="f-name" value="${esc(a.name)}">
+      <label>Short label (on the chart)</label><input type="text" id="f-short" value="${esc(a.short || "")}">
+      <label>Type</label><select id="f-type">${typeOpts}<option ${data.types.includes(a.type) ? "" : "selected"}>Other</option></select>
+      <div class="row">
+        <div style="flex:1"><label>Interest (${a.interest})</label><input type="range" id="f-int" min="0" max="100" value="${a.interest}" style="width:100%"></div>
+        <div style="flex:1"><label>Alignment (${a.alignment})</label><input type="range" id="f-ali" min="0" max="100" value="${a.alignment}" style="width:100%"></div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="f-inf" ${a.influential ? "checked" : ""}> Most influential</label>
+        <label><input type="checkbox" id="f-acc" ${a.accessible ? "checked" : ""}> Direct relationship</label>
+        <label><input type="checkbox" id="f-park" ${a.parked ? "checked" : ""}> Park (needs evidence)</label>
+      </div>
+      <label>Evidence confidence</label>
+      <select id="f-conf">${["high","medium","low"].map(c => `<option ${a.confidence === c ? "selected" : ""}>${c}</option>`).join("")}</select>
+      <label>Positionality — why it sits here</label><textarea id="f-pos">${esc(a.positionality || "")}</textarea>
+      <label>Suggested approach</label><textarea id="f-act">${esc(a.action || "")}</textarea>
+      <label>Evidence links</label>
+      <div id="f-ev">${a.evidence.map((e, i) => evRow(e, i)).join("")}</div>
+      <button id="f-evadd" style="margin-top:6px;font-size:12px;">+ link</button>
+      <div class="btns">
+        <button id="f-apply" class="primary">Apply</button>
+        <button id="f-del" class="danger">Delete</button>
+        <button id="f-close">Close</button>
+      </div>`;
+    $("#f-evadd").addEventListener("click", () => {
+      a.evidence.push({ label: "", url: "" });
+      openEditor(id);
+    });
+    document.querySelectorAll("#f-ev .evdel").forEach(b => b.addEventListener("click", () => {
+      a.evidence.splice(+b.dataset.i, 1); openEditor(id);
+    }));
+    $("#f-apply").addEventListener("click", () => {
+      a.name = $("#f-name").value.trim() || a.name;
+      a.short = $("#f-short").value.trim();
+      a.type = $("#f-type").value;
+      if (!data.types.includes(a.type)) data.types.push(a.type);
+      a.interest = +$("#f-int").value; a.alignment = +$("#f-ali").value;
+      a.influential = $("#f-inf").checked; a.accessible = $("#f-acc").checked; a.parked = $("#f-park").checked;
+      a.confidence = $("#f-conf").value;
+      a.positionality = $("#f-pos").value.trim(); a.action = $("#f-act").value.trim();
+      a.evidence = [...document.querySelectorAll("#f-ev .evrow")].map(r => ({
+        label: r.querySelector(".evl").value.trim(), url: r.querySelector(".evu").value.trim(),
+      })).filter(e => e.label || e.url);
+      pinned = null; hideTip(); render();
+    });
+    $("#f-del").addEventListener("click", () => {
+      if (!confirm(`Remove ${a.name} from the matrix?`)) return;
+      data.actors = data.actors.filter(x => x.id !== id);
+      selected = null; pinned = null; hideTip();
+      $("#editor").classList.remove("open"); render();
+    });
+    $("#f-close").addEventListener("click", () => {
+      selected = null; $("#editor").classList.remove("open");
+    });
+  }
+  function evRow(e, i) {
+    return `<div class="evrow">
+      <input type="text" class="evl" placeholder="label" value="${esc(e.label || "")}">
+      <input type="url" class="evu" placeholder="https://…" value="${esc(e.url || "")}">
+      <button class="evdel" data-i="${i}" title="remove">×</button></div>`;
+  }
+
+  $("#btn-add").addEventListener("click", () => {
+    const id = "a" + Math.random().toString(36).slice(2, 8);
+    data.actors.push({
+      id, name: "New actor", type: data.types[0] || "Other",
+      interest: 50, alignment: 50, influential: false, accessible: false,
+      parked: false, confidence: "low", positionality: "", action: "", evidence: [],
+    });
+    render(); openEditor(id);
+  });
+
+  // ---- toggles ----
+  ["#tg-labels", "#tg-rings", "#tg-paths"].forEach(sel =>
+    $(sel).addEventListener("change", render));
+
+  // ---- exports ----
+  const download = (name, blob) => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  };
+  const slug = () => (data.title || "aiim").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  $("#btn-json").addEventListener("click", () => {
+    download(slug() + "-aiim.json", new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  });
+  $("#btn-html").addEventListener("click", () => {
+    const clone = document.documentElement.cloneNode(true);
+    const tag = clone.querySelector("#aiim-data");
+    tag.textContent = JSON.stringify(data, null, 2).replace(/<\//g, "<\\/");
+    const tt = clone.querySelector("#tooltip"); if (tt) { tt.style.display = "none"; tt.innerHTML = ""; }
+    download(slug() + "-aiim.html", new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html" }));
+  });
+  $("#btn-png").addEventListener("click", () => {
+    const css = getComputedStyle(document.documentElement);
+    let src = svg.outerHTML;
+    // bake CSS vars + classed styles into a standalone SVG for rasterising
+    const varNames = ["--surface-1","--page","--ink","--ink-2","--muted","--grid","--axis","--influence","--access",
+      "--s1","--s2","--s3","--s4","--s5","--s6","--s7","--s8"];
+    for (const v of varNames) src = src.split(`var(${v})`).join(css.getPropertyValue(v).trim());
+    src = src.replace("<svg ", `<svg xmlns="http://www.w3.org/2000/svg" style='font-family:system-ui,sans-serif' `);
+    src = src.replace(/class="dot-label"/g, `style="font-size:11.5px;fill:${css.getPropertyValue("--ink").trim()};paint-order:stroke;stroke:${css.getPropertyValue("--surface-1").trim()};stroke-width:3px"`);
+    src = src.replace(/class="quad-hint"/g, `style="font-size:10.5px;font-style:italic;fill:${css.getPropertyValue("--muted").trim()}"`);
+    src = src.replace(/class="axis-label"/g, `style="font-size:12px;fill:${css.getPropertyValue("--ink-2").trim()}"`);
+    src = src.replace(/class="axis-end"/g, `style="font-size:11px;fill:${css.getPropertyValue("--muted").trim()}"`);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 1800; c.height = 1280;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = css.getPropertyValue("--page").trim() || "#fff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => download(slug() + "-aiim.png", b), "image/png");
+    };
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(src);
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
