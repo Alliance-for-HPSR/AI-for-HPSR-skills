@@ -50,7 +50,7 @@ It is how the report keeps being true of things built after it, including things
 
 ## The library
 
-Nine skills for HPSR tasks, in lifecycle order.
+Eight skills for HPSR tasks, in lifecycle order.
 
 | Skill | What it does | Report | Status |
 |---|---|---|---|
@@ -58,7 +58,6 @@ Nine skills for HPSR tasks, in lifecycle order.
 | `causal-loop-diagram` | Drafts candidate causal structures – variables, links, polarities, feedback loops – from qualitative material, for a team to argue with | 2.3, 2.5 | Available |
 | `qualitative-coding` | Multi-pass coding under deliberately varied analytic lenses, with human gates on the codebook and on adjudication | 2.5 | Available |
 | `hpsr-rapid-review` | Searches the literature, screens and appraises, synthesizes a decision-ready review with its shortcuts declared | 2.6 | Available |
-| `citation-verification` | Checks whether cited sources actually support the claims made against them | 2.6, 3.3 | Available |
 | `aiim-matrix` | Maps actors by alignment, interest and influence, with positions evidenced rather than guessed | 2.7 | Available |
 | `argument-map` | Maps a contested policy debate as sourced positions, showing what supports, counters and bridges what | 2.7 | Available |
 | `message-testing` | Rehearses draft messages against evidence-grounded personas of the people they must reach | 2.7 | Available |
