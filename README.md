@@ -66,6 +66,12 @@ Nine skills for HPSR tasks, in lifecycle order.
 
 The engagement skills are built to hand off to each other: an argument map seeds a stakeholder matrix, the matrix and the map together seed message testing, and tested messages seed the communications strategy. Each works alone, but the chain is where they earn their keep.
 
+## Agent teams
+
+`hpsr-research-team` (v0.6.0) is a principal-investigator protocol coordinating fourteen specialist agents — retrieval, country context, qualitative and quantitative analysis, health economics, systems thinking, policy analysis, fact-checking, adversarial critique, ethics screening, synthesis, data visualization and communications — with three human gates and a required audit log.
+
+Where a skill makes one behaviour structural, a team makes checking structural: the fact-checker and critic are read-only by design, so their findings arrive as claims for a person to act on rather than as edits, and the synthesis writer has no web access, so it cannot introduce a source that has not been verified. See `teams/` for what it can and cannot do.
+
 ## Citing a skill
 
 *Alliance for Health Policy and Systems Research. [Skill name], version [n]. AI for HPSR skills library; accessed [date].*

@@ -1,0 +1,14 @@
+{
+  "name": "hpsr-research-team",
+  "version": "0.6.0",
+  "description": "An AI-assisted HPSR research team: PI protocol, 14 specialist agents (librarian, country analyst, qual/quant researchers, health economist, systems scientist, policy analyst, fact-checker, critic, comms critic, ethics screener, synthesis writer, dataviz expert, comms specialist), and a literature MCP server (Europe PMC, PubMed, OpenAlex, WHO IRIS). Built on the AI-for-HPSR report's defensibility disciplines.",
+  "author": {
+    "name": "AI and HPSR Flagship report team"
+  },
+  "keywords": [
+    "hpsr",
+    "health-policy",
+    "research",
+    "evidence"
+  ]
+}
