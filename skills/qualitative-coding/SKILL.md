@@ -1,7 +1,7 @@
 ---
 name: qualitative-coding
 metadata:
-  version: "2.1"
+  version: "2.2"
 description: >-
   Run a multi-pass qualitative coding pipeline on free-text data: several
   coding passes with deliberately varied analytic lenses, synthesis into a
@@ -36,11 +36,12 @@ Validation requires evidence external to the model: a human reading the source
 text. That is what Gate 3 is for. Read `README.md` for the full limitations
 before relying on this skill for anything consequential.
 
-The pipeline has three human gates. Never run past a gate without an explicit
-user decision, and never let fluency substitute for verification: every quote
-that reaches a deliverable is checked verbatim against the source data, and
-every count is computed by script from the coded dataset, never recalled from
-memory.
+The pipeline has three human gates and two critique gates. Never run past a
+human gate without an explicit user decision, and never let fluency substitute
+for verification: every quote that reaches a deliverable is checked verbatim
+against the source data, and every count is computed by script from the coded
+dataset, never recalled from memory. The critique gates are the separate
+question of whether the *work* is sound — see "Critique gates" below.
 
 ## Analytic integrity commitments
 
@@ -89,6 +90,7 @@ qc-<project-slug>/
 ├── 04_coding/            # batch outputs, merged coded data
 ├── 05_verification/      # quote-check, drift-check, count-check, agreement
 ├── 06_adjudication/      # Gate 3 packet and the reviewer's decisions
+├── 07_critique/          # critic reports + disposition ledgers (both gates)
 └── deliverables/         # final xlsx + docx
 ```
 
@@ -246,11 +248,85 @@ Run `scripts/verify_quotes.py` on every example quote before the codebook
 goes to the user — a hallucinated quote at the review gate poisons trust in
 everything downstream.
 
+## Critique gates — before the codebook, and before the report
+
+Verification asks whether the quotes are real and the counts recompute. The
+critique asks whether the **analysis is sound**: whether the synthesis smoothed
+a disagreement the passes actually had, whether the stable core is stable or
+merely the model's default carving of this topic, whose responses are missing
+from the structure, whether a code name claims more than its anchors support.
+That is a methodological judgement, and it needs a reviewer that has not
+already committed to the answer. Full mechanics, wiring options and the
+routing rules are in `references/critique.md`; read it before running either
+gate.
+
+Run it twice, at the two points where something consequential leaves:
+
+- **Critique A — the draft codebook**, after Phase 2 and *before* Gate 2. The
+  user should see the critique alongside the codebook: it makes Gate 2 a real
+  review rather than an approval of a confident-looking artifact.
+- **Critique B — the draft report**, at the end of Phase 5 and *before*
+  delivery. Reviews the report against the coded dataset and the audit log.
+
+Both are non-negotiable at publication or policy-facing stakes. For an
+exploratory internal run, Critique A alone is proportionate — say which you
+ran, and in the report.
+
+**The reviewer must be separate and must not be able to edit the work.** Use
+the strongest wiring available: the `hpsr-critic` subagent if present;
+otherwise a subagent spawned with read-only tools and the prompt in
+`references/critique.md`; otherwise a single-session pass that re-reads the
+artifacts *and the source data* from disk — which is degraded, and must be
+labelled `SINGLE-SESSION` in the ledger and stated in the methods as not
+providing independent review. File the critic's report verbatim to
+`07_critique/`.
+
+Then route every finding — the critique is not a document to note and move
+past. `python scripts/critique_ledger.py --init 07_critique/<report>.md` builds
+the ledger; each finding gets exactly one route:
+
+- `mechanical` — the fix is determined by the finding (drop an unsupported
+  claim, restore a hedge, repoint an anchor, add the count behind "most"). Do
+  it now, with **targeted edits, not a regenerated codebook or report**:
+  rebuilding discards what already passed verification and makes the
+  re-critique meaningless because it reads different text.
+- `retrieval` — an evidence gap. Go back to the data: re-read the residual
+  pass, re-run a lens over the units in question. Log it as a
+  critic-triggered step in `AUDIT_LOG.md` with what was searched.
+- `judgement` — resolving it means choosing between defensible codings, or
+  the choice is consequential. **You do not decide this.** It goes to the user
+  — merged into the Gate 2 packet for Critique A, or into its own short packet
+  for Critique B.
+- `limitation` — real and not fixable in this run. State it in the report's
+  limitations section and carry it into the defensibility close.
+- `rejected` — the critic misread the method or the data. Allowed, with a
+  written reason, and it still appears in the human packet. The pipeline does
+  not get the last word on its own critic.
+
+**When the route is unclear, escalate.** Calling a judgement call "mechanical"
+is the error that costs something; the reverse costs the user a minute.
+
+Re-run the critique once after remediation (twice at most), giving the critic
+the ledger as well as the revised text. More rounds than that trains the work
+to stop drawing objections rather than to be right. Anything still open goes
+to the user.
+
+Before anything leaves, run `python scripts/critique_ledger.py --check
+07_critique/<ledger>.md`. It exits non-zero if a finding has no route or
+disposition, or if a `judgement` row has no recorded human decision. A critique
+whose findings can be silently dropped is not a gate. `--packet` prints the
+human portion. If the user skips that packet, record `human decisions: 0` and
+say so — the same honest degradation as Gate 3.
+
 ## Gate 2 — Human review of the coding structure
 
-Present the draft codebook and divergence map to the user in readable form.
-Walk through: the stable core, the contested framings (with the actual
-alternatives), the minority/deviant codes, and the roads not taken. Invite
+Present the draft codebook, the divergence map, **and the Critique A findings
+routed to `judgement`** to the user in readable form. Walk through: the stable
+core, the contested framings (with the actual alternatives), the
+minority/deviant codes, the roads not taken, and what the critic objected to
+that you did not resolve. Do not present the codebook as settled and the
+critique as a footnote — the critique is why the gate is worth the user's
+time. Invite
 edits: merge, split, rename, drop, add, re-anchor to their framework. Use
 AskUserQuestion for the key structural choices rather than burying them in
 prose. Iterate until the user approves a codebook. Log every change and its
@@ -332,14 +408,16 @@ it did not.
 
 ## Phase 5 — Deliverables
 
-Build both, then send with SendUserFile (and commit to the user's device
-folder if they asked for that):
+Build both, run **Critique B** on the draft report before it goes anywhere,
+route and disposition its findings, then send with SendUserFile (and commit to
+the user's device folder if they asked for that):
 
 - **Coded dataset (.xlsx)** — read the xlsx skill first. Sheets: `Data`
   (ID, verbatim response, codes, supporting excerpts, confidence, flags),
   `Codebook` (full approved codebook with stability + provenance),
   `Counts` (script-computed frequencies), `Adjudication` (the Gate 3 packet
   and its outcome, including "not reviewed" where that is the truth),
+  `Critique` (both ledgers: finding, route, disposition, who decided),
   `Audit` (condensed log: gates, decisions, exclusions, lens roster).
 - **Report (.docx)** — read the docx skill first; follow
   `references/report-template.md`. The report always contains a methods
@@ -348,6 +426,13 @@ folder if they asked for that):
   mandatory, not optional color), a limitations section, and the
   **defensibility questions** closing block. Quotes carry response IDs. Where
   a house style or brand skill applies (e.g. WHO house style), apply it.
+
+The report's methods section states the critique in one line, always, even
+when the verdict was `pass`: which critique gates ran, by which reviewer
+(naming `SINGLE-SESSION` where that is the truth), the verdict, and the
+finding counts — *N findings, n fixed, n sent back to the data, n decided by
+the user, n stated as limitations, n rejected*, with a pointer to
+`07_critique/`.
 
 Close by summarizing where the workspace and audit log live.
 

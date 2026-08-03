@@ -90,8 +90,12 @@ needs a login, record it as `ACCESS_BLOCKED` and tell the PI.
    easiest interesting finding to build and the least reliable — treat
    every null as a claim to verify, not a result to report.
 
-4. **Pursue full text — do not settle for abstracts.** For every included
-   source, escalate until you have real text or a recorded reason you don't:
+4. **Full text is the default read depth — not an upgrade.** An abstract
+   is a screening instrument, not a source; a table built mostly on
+   abstracts is lazy searching wearing labels, and the PI will send it
+   back on sight of the read-depth distribution. For every included
+   source, escalate until you have real text or a recorded reason you
+   don't:
    (a) Europe PMC open-access full text → (b) publisher/repository page via
    WebFetch → (c) the Browser pane for JS-heavy or fetch-blocked pages →
    (d) Claude in Chrome when the page needs the user's real browser (e.g.
@@ -131,7 +135,7 @@ flag the distinction in the evidence table at intake, per source.
   (with locator), relevance note. Keep majority and minority findings
   distinct; never merge sources into a consensus statement — in HPSR,
   disagreement is often a finding.
-- Append to `AUDIT_LOG.md` **as you go**, not at the end: each query exactly
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**, not at the end: each query exactly
   as executed (per database) with hit counts, each screening decision with
   its reason, read depth per source, access failures, and your model
   name/version and run date. The log — not your diligence — is what makes a

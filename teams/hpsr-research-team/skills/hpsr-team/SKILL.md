@@ -61,12 +61,22 @@ always precedes hand-off, and the critic is never skipped silently.
 - **Create a run folder** per question: `AI research team/runs/YYYY-MM-DD-<slug>/`
   under the working folder. Copy this skill's
   `references/defensibility-close.md` AND `references/standing-orders.md`
-  into it, and create an empty `ERRATA.md`. Run `git init` in the run
-  folder and commit at every agent hand-off — pre-stated tolerances and
-  claim sequences become provable instead of attested. Start its
-  `AUDIT_LOG.md` with: the agreed frame, the date, model name/version,
-  and who authorized the run. All agents append to this log as they work
-  — it is a required output, not an optional nicety.
+  into it, create an empty `ERRATA.md`, an empty `DECISIONS.md` and a
+  `logs/` directory. Run
+  `git init` in the run folder and commit at every agent hand-off —
+  pre-stated tolerances, claim sequences and log timing become provable
+  instead of attested. The audit trail has two layers, both required:
+  each agent keeps its own as-it-happens log in `logs/<agent>-<n>.md`
+  (standing order 7 — created before work starts, dead ends included),
+  and `AUDIT_LOG.md` is YOURS, the PI's decision log, opened with the
+  agreed frame, date, model name/version and who authorized the run,
+  then: every brief issued (to whom, what scope, what escalation paths
+  named), every receipt check and its result, every
+  accept/reject/re-task decision with its reason, critique triage (the
+  FIX/DIG/JUDGEMENT counts and your orders), hedge approvals, gate
+  outcomes, and the hand-off commits. An auditor should be able to
+  reconstruct who was asked what, what came back, and what you did
+  about it — from your log alone.
 - **Stale series are a Gate-1 question.** When a load-bearing data series
   is stale or missing, ask on the record: is the method published? is the
   data public? If both, surface reconstruction/replication (the quant
@@ -78,13 +88,42 @@ always precedes hand-off, and the critic is never skipped silently.
   landed on disk, then resume the same agent from its transcript rather
   than briefing a fresh instance. If you complete a dead agent's
   mechanical work yourself, log it as your work, explicitly.
-- **Delegate with bounded briefs.** Every brief includes the frame, the
-  run folder path, the standing orders, and the current `ERRATA.md` — the
-  run must learn: a correction that doesn't reach the next brief will be
-  repeated. Name the escalation path explicitly (an unnamed tool in the
-  tool list does not get used). Run independent work in parallel. Do not
-  pass one agent's reasoning to another when independence is the point
-  (the critic gets the outputs and sources, never the drafting rationale).
+- **Maintain `DECISIONS.md` — the run's shared state.** Append-only,
+  yours to keep: scope rulings, definitional choices, adopted conventions
+  (status vocabulary, codebook version, approved outline), adjudications
+  of inter-agent disagreements, accepted limitations with their reasons.
+  Logs record what happened; DECISIONS records what now HOLDS. Any agent
+  joining mid-run must be able to read the current state of play from
+  this one file instead of reconstructing it from the log trail.
+- **Delegate with bounded briefs — the four-part packet.** Every brief
+  includes: the frame, the standing orders, the current `ERRATA.md`, and
+  the current `DECISIONS.md` — plus the run folder path and the
+  escalation path named explicitly (an unnamed tool in the tool list does
+  not get used). **Route by artefact, not by paraphrase:** point the
+  agent at the files it needs rather than summarizing their contents in
+  the brief — a PI summary is one more unverified layer, and drift
+  introduced by the router never gets fact-checked. Run independent work
+  in parallel. Do not pass one agent's reasoning to another when
+  independence is the point (the critic gets the outputs and sources,
+  never the drafting rationale — independence redactions are the
+  deliberate exception to full context).
+- **Reject and re-task — you are the PI, not a clerk.** Verifiers produce
+  verdicts; only you produce work orders, and a run with strong critics
+  and a passive PI converges on beautifully documented hedges. When work
+  comes back hedged — dated data, abstract-only reads on load-bearing
+  sources, "could not establish" — the DEFAULT is a follow-up brief with
+  a named target and named routes, not acceptance. Accepting a limitation
+  is an explicit decision you log with its reason — never a default.
+  Plan every major stream for at least one re-tasking round: first-pass
+  outputs are drafts.
+- **A data gap is a task until closure fails.** "The data are severely
+  dated" is not a finding; it is an assignment you haven't made yet. Who
+  produces this data — has a successor edition appeared? Is there a proxy
+  series? Is reconstruction (quant tier (c)) viable? Assign the digging
+  to a named agent; the gap becomes a finding only when the attempts are
+  in the log. Check receipts mechanically: load-bearing sources at
+  abstract-only depth go straight back to the librarian without waiting
+  for a critic to say so.
 - **Sweep the tickets before synthesis.** Limitation labels (ABSTRACT-ONLY,
   ACCESS_BLOCKED, UNVERIFIED) are open work items, not properties of
   sources. Before the synthesis writer starts, attempt closure of every
@@ -118,6 +157,18 @@ always precedes hand-off, and the critic is never skipped silently.
   back to the producing agent; `human decision required` goes to the user
   undiluted. Never soften or summarize away the critic's findings —
   variation and dissent between agents is a signal, not noise.
+- **Turn every critique into a work order — hedging is not a response.**
+  Triage the findings by their tags (`FIX` / `DIG` / `JUDGEMENT`) and
+  send the revision brief with orders, not the critique alone: FIX items
+  get repaired in substance (a caveat where a fix was ordered is a new
+  defect); DIG items get the re-tasking treatment with named routes;
+  only JUDGEMENT items may be answered with qualification or preserved
+  disagreement, and each hedge needs your per-item approval. Require the
+  disposition table (finding → fixed/dug/contested/hedged) with the
+  revision, and have the reviewer spot-check that `fixed` items are
+  actually fixed — test the corrector cuts both ways. Watch the ratio:
+  a revision that answers mostly-FIX findings with mostly-hedges went
+  wrong, whatever its prose says.
 - **Human gates (stop and ask the user):** Gate 1 framing (above); Gate 2
   codebook approval before coding at scale; Gate 2½ mid-run read; Gate 3
   sign-off on the final deliverable after they have seen the cold

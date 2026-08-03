@@ -1,4 +1,4 @@
-# The rubric: ten checks, with criteria and how to inject each
+# The rubric: eleven checks, with criteria and how to inject each
 
 For each check: what it is, **what good looks like** (so an audit can tell a
 real implementation from a mention of the word), and **injection** (the edit
@@ -7,9 +7,14 @@ to make in build mode). Verdicts are `present` / `partial` / `absent`.
 no verifier; that is the most common and most dangerous state, because it
 reads as covered.
 
+Five are **mandatory** for any skill that produces a consequential output:
+1–4 and **11 (adversarial critique)**. Check 11 is numbered last only because
+it was added last; operationally it sits between 3 and 4 — the critique runs
+before the output moves, and the defensibility close reports what it found.
+
 Scale to stakes. A skill whose worst-case output is a word puzzle needs checks
 1–4 lightly and can skip 10; a skill that codes interviews or drafts a
-ministerial brief needs all ten, operationalized.
+ministerial brief needs all eleven, operationalized.
 
 ---
 
@@ -145,6 +150,69 @@ that as a successful, defensible outcome, not a failure.
 **Injection.** Add an "Is this an appropriate use?" gate at intake with three
 honest options (decline + non-use record / run as data-prep only / run with
 the limitation stated). Reuse the qualitative-coding Phase 0 pattern.
+
+## 11. Adversarial critique before the output moves  *(mandatory)*
+
+Verification (check 2) asks whether the sources exist and say what is claimed.
+Drift (check 3) asks whether one claim outruns its source. Neither asks whether
+the *work* is sound — whether the framing was inherited rather than chosen,
+whose knowledge is missing, whether the synthesis smoothed a real
+disagreement, whether the audit log actually supports the output. That is a
+methodological judgement, and it needs a stance that has not already committed
+to the answer. This is the check that most often turns out to matter in
+practice, and it is the one a skill is least likely to invent for itself.
+
+**What good looks like.** A distinct critique step with four structural
+properties: (i) performed by a reviewer **separate** from the agent that
+produced the work — ideally a dedicated critic subagent such as `hpsr-critic`;
+(ii) **read-only** — the critique returns as a report and cannot edit, soften
+or silently repair the work; (iii) runs **before** the output moves to the next
+stage or reaches the user, not as a final polish; (iv) every finding's
+**disposition is recorded** (fixed / accepted-not-fixed, because… / rejected,
+because…) in the audit trail. The critic's verdict may be `pass`, `revise`, or
+`human decision required`, and the skill honours the third rather than routing
+around it. Reviews methodologically against the five failure modes, not
+mechanically against strings.
+
+**And the critique has to land somewhere.** A critique that produces a report
+nobody must answer is a document, not a gate. Findings are routed —
+`mechanical` (the correction is determined by the finding; the agent fixes it),
+`retrieval` (an evidence gap; back for a logged, critic-triggered search),
+`judgement` (choosing between defensible options; a **human** decides),
+`limitation` (real, not fixable here; stated in the output), `rejected` (the
+critic misread; written reason, and it still goes to the human). Remediation is
+**targeted edits, not a regeneration** — rebuilding the output from scratch
+discards what already passed verification and makes the re-critique meaningless
+because it reads different text. Re-critique is bounded (once, at most twice,
+reading the ledger as well as the revised text); an unbounded loop optimizes the
+work against the reviewer rather than against the evidence. The classification
+asymmetry is the rule to state explicitly: misrouting a judgement call as
+mechanical is the dangerous error, the reverse costs a reviewer a minute, so
+**when the route is unclear, escalate**. `scripts/critique_ledger.py --check`
+enforces the whole thing and exits non-zero on any dropped finding or any
+judgement row without a recorded human decision.
+
+**Partial.** A "review your work carefully" instruction, or a self-review by
+the same agent that produced the work — which is the anchoring failure the
+critique exists to break, and the purest form of manufactured consensus. Also
+partial: a critic with write access (it launders the disagreement into a fix
+nobody sees), or a critique that runs after delivery, or one whose findings can
+be silently dropped, or one where the producing agent resolves the judgement
+calls itself.
+
+**Injection.** Paste `assets/critique-step.md` into the skill's workflow at the
+point where a substantive output moves on, and pick the strongest wiring the
+skill's environment supports: Option A (call the `hpsr-critic` subagent),
+Option B (spawn a read-only critic with the bundled instruction), or Option C
+(a degraded single-session pass that must **label itself degraded** in the
+output). Then wire the routing: `critique_ledger.py --init` on the critic's
+report, `--packet` to build the human gate, `--check` in the release step so
+the skill cannot ship an undispositioned critique. Add the one-line critique
+statement to the deliverable, and a `NN_critique/` folder to the skill's
+workspace. For a skill with several
+stages, gate the consequential ones, not every one — the report's rule is
+proportionality, and a critique on every intermediate artefact trains the user
+to skim it.
 
 ---
 

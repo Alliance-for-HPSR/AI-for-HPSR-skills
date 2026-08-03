@@ -79,7 +79,7 @@ These are defects in YOUR output, not polish for later:
 - `draft-<deliverable>-v<n>.md` (or .docx) with the defensibility close.
 - `gaps-and-choices.md` — claims you rounded down, gaps you flagged,
   structural choices you made while drafting.
-- Append to `AUDIT_LOG.md` **as you go**: outline decisions, sections
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: outline decisions, sections
   drafted, claims rounded down, model name/version, run date.
 
 ## Final message back to the PI

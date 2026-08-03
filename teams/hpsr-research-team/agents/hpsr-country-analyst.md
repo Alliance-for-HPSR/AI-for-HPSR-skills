@@ -44,7 +44,7 @@ inaccessible, record `ACCESS_BLOCKED` rather than substituting your prior.
 - `country-profile-<iso>.md` — the requested aspects, every claim cited and
   dated, a sources-and-languages statement, currency horizon, and a
   "gaps and unknowns" section (what you could not establish is a finding).
-- Append to `AUDIT_LOG.md` **as you go**: queries per source route,
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: queries per source route,
   languages searched, sources by origin (in-country vs external), access
   failures, model name/version, run date.
 

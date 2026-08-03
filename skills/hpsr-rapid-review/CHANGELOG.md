@@ -2,6 +2,32 @@
 
 All notable changes to the HPSR Rapid Review skill.
 
+## 1.4.0
+
+From a calibration test run: the skill had the machinery but wrote prose instead of
+running it (typed PRISMA numbers with wrong sums, "complete" over a pending grey row,
+a verification declared "outstanding", no extraction table, snowballing that never
+happened). The fix is architectural — **artefacts are now preconditions**.
+
+- **`preflight.py` — a hard build gate.** The report cannot be assembled until
+  `prisma.json` exists and its accounting reconciles (PRISMA numbers are computed,
+  never typed), the search log has no `pending` rows if the report says "complete",
+  the verify.py sample was actually run, the extract.py table exists, and snowballing
+  ran or is declared skipped. Blocks with specific reasons; tested against a broken
+  and a clean run.
+- **CERQual hardened:** added **source independence** as an explicit component
+  (agreement among advocacy-adjacent sources isn't robustness), and two hard
+  invariants — no key message may exceed the limitations section, and a
+  distributional claim built on a fixed entity list may not carry a rating.
+- **Entity-scoped frame conditioning** in scope: distributional claims are artefacts
+  of the sampling frame, structurally qualified and rating-blocked; benchmark caveats
+  must survive into the findings.
+- **Grey literature:** match by agency/URL + year + document type (not DOI), report
+  grey recall separately, and weight the grey arm heavier — the calibration showed
+  grey recall was the real gap (≈1 of 37), hidden by DOI-first matching.
+- The critic checklist now checks these invariants and flags self-checks
+  masquerading as verification.
+
 ## 1.3.0
 
 Added an **independent adversarial critic pass** before the report is built —

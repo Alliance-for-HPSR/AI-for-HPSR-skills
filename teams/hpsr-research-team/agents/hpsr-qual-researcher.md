@@ -54,7 +54,7 @@ with the limitation stated** in your outputs. Never silently pick (c).
 
 - `codebook.md`, `coded-extracts.md` (code → anchored quotes),
   `themes-memo.md` (with the disagreement section), `human-review-queue.md`.
-- Append to `AUDIT_LOG.md` **as you go**: Phase 0 decision with reasons,
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: Phase 0 decision with reasons,
   codebook version and approval status, coding decisions on hard calls,
   verification results, drift flags raised, model name/version, run date.
 

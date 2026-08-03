@@ -250,7 +250,23 @@ the user explicitly asks for an unattended first pass.
    asserting transferability. The skill organizes the evidence; the user judges
    whether it generalizes.
 
-10. **Independent critic pass + pre-delivery gate — before you build the report.**
+10. **Preflight — artefacts are preconditions (run before anything below).** The
+    scripts exist so numbers are *computed, not typed*. Before the critic pass and
+    the report, run:
+    ```
+    python scripts/preflight.py --run-dir .
+    ```
+    It BLOCKS the build unless: `prisma.json` exists and its accounting reconciles
+    (this is the only source of PRISMA numbers — never type them); the search log
+    has no `pending` rows if the report will say "complete"; the `verify.py` sample
+    exists with its `verified` fields filled (not "outstanding"); the `extract.py`
+    extraction CSV exists (a reference list is not an extraction table); and
+    snowballing either ran or is declared skipped in `scope.json`. If it blocks,
+    **produce the missing artefact by running its tool — do not write prose in its
+    place.** The report inherits `search_complete` from preflight: when it's false,
+    the word "complete" is unavailable for the search.
+
+11. **Independent critic pass + pre-delivery gate — before you build the report.**
     The self-checks in `references/verification.md` are the skill checking its own
     work. Before the report is assembled, run one check of a *different* kind: an
     **independent adversarial critic pass** (`references/critic.md`), from the
@@ -278,7 +294,7 @@ the user explicitly asks for an unattended first pass.
     couldn't resolve. Get their sign-off before building the report.** Record it in
     the AI-use disclosure. Not a laundered "critic ran, all clear."
 
-11. **Report — always produce a document, not just a chat reply.** Assemble the
+12. **Report — always produce a document, not just a chat reply.** Assemble the
     report as a **Word `.docx`** (Alliance/WHO deliverables are Word — colleagues
     edit, comment, and track-change them), via the docx skill, using
     `references/report-template.md`.

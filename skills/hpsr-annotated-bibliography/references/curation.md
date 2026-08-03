@@ -23,6 +23,15 @@ not on recall against a protocol. So the discipline is different from a review's
   finds the obvious; citation chasing and institutional/grey sources find the
   work a reader couldn't have found alone.
 
+## Entity-scoped bibliographies — condition the frame
+
+If the topic fixes a *named set of entities* (specific agencies, programmes,
+countries), the set's shape reflects that sampling frame, not the world. Say so in
+the front matter, and don't let a curation artefact read as a finding: "most of the
+literature concerns region Y" is really "most of the agencies we chose are in region
+Y". A skew the scope *built in* (e.g. purposively sampling agencies from one region)
+must be stated as such, not presented as a property of the field.
+
 ## Verification (light but real)
 
 1. **Sample-check annotations against sources.**

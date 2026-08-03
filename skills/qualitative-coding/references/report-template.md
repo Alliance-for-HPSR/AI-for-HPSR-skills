@@ -25,7 +25,7 @@ full dataset; the double-coded subsample; verification steps taken.
 **Disclose AI use explicitly** and state where human judgement entered.
 Reference the audit log as available on request.
 
-Three statements are required here, not optional, and none of them belongs in
+Four statements are required here, not optional, and none of them belongs in
 a footnote:
 
 - **Independence.** Either "N passes ran as independent coders that could not
@@ -39,6 +39,13 @@ a footnote:
   Gate 3, what changed as a result, and what did not. **If the gate was
   skipped, write `0` and say so.** This number, not the pipeline's internal
   consistency, is the external validation evidence.
+- **Critique.** Which critique gates ran (A on the draft codebook, B on this
+  draft report), who reviewed — name the critic, or write `SINGLE-SESSION` and
+  add "critique was run in single-session mode by the same agent that produced
+  the work; it does not provide independent review" — the verdict, and the
+  finding counts: *N findings, n fixed, n accepted-not-fixed, n rejected*.
+  Point to `07_critique/` for the reports and the disposition ledgers. If no
+  critique ran, say that rather than omitting the line.
 
 Also state what verification does and does not catch: every quote and anchor
 was machine-checked as a verbatim string from the source, which rules out
@@ -91,6 +98,11 @@ Standing items, plus project-specific ones:
   elevated misclassification and smoothing risk. State how many there were.
 - Anything the curation memo flagged (language handling, exclusions,
   representation gaps).
+- **Every critique finding routed to `limitation`**, in the critic's terms
+  rather than softened into a generic caveat. These are findings the reviewer
+  raised, the pipeline could not fix in this run, and the report is choosing to
+  carry — which is a first-class outcome, not an admission. Findings still open
+  at the last re-critique round belong here too, marked as unresolved.
 
 ## 8. Defensibility questions  ← mandatory closing block
 Answer all seven in two or three lines each. This is the section a coauthor,
@@ -106,15 +118,18 @@ inspectable rather than merely presented.
 - **Evidence.** Can the important claims be traced to specific responses?
 - **Interpretation.** Which judgements were made by people with the relevant
   contextual and methodological expertise, and which were not?
-- **Oversight.** Were verification and the gates proportionate to the stakes?
-  How many units did a human read?
+- **Oversight.** Were verification, the critique gates and the human gates
+  proportionate to the stakes? How many units did a human read, and what did
+  the critique find that verification did not?
 - **Accountability.** Who is prepared to explain, correct and stand behind
   this?
 
 ## 9. Annexes
-Full codebook; disagreement and adjudication table; audit-trail summary
-(gates, decisions, lens roster, exclusions, model and dates); pointer to the
-coded xlsx.
+Full codebook; disagreement and adjudication table; **the critique reports and
+their disposition ledgers** (both gates, verbatim — including the findings that
+were rejected and why, since a critique reproduced only where it agreed with
+the authors is not evidence of review); audit-trail summary (gates, decisions,
+lens roster, exclusions, model and dates); pointer to the coded xlsx.
 
 ## Style rules
 
@@ -128,3 +143,7 @@ coded xlsx.
 - Write findings as what respondents said, not what is true of the world.
 - Never describe a code as reliable, validated or robust unless something
   external to the model established it. Internal consistency is not validation.
+- Never describe the analysis as reviewed, critiqued or checked unless a
+  reviewer separate from the agent that produced it read the work. A
+  single-session critique is worth running and worth reporting — as a
+  single-session critique.

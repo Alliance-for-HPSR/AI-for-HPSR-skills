@@ -1,21 +1,21 @@
 ---
 name: hpsr-skill-discipline
 metadata:
-  version: "1.0"
+  version: "1.2"
 description: >-
   Build defensibility into skills, and audit existing skills for it. A
   companion to skill-creator that carries the AI-for-HPSR report's disciplines
   into any skill you build and any output that skill produces: a documented
   process / audit trail, verifiers proportionate to stakes, an explicit drift
-  check (not just fabrication), preserved disagreement, human-owned framing and
-  legitimacy-bearing work, AI-use disclosure, and a defensibility close (the
-  seven questions). Use this WHENEVER you are creating, drafting, editing, or
-  reviewing a skill — especially an HPSR, research, policy, evidence, analysis,
-  or engagement skill — even if the user only says "make a skill", "help me
+  check (not just fabrication), an adversarial critique step before an output
+  moves on, preserved disagreement, human-owned framing, AI-use disclosure,
+  and a defensibility close (the seven questions). Use this WHENEVER you are creating, drafting, editing, or
+  reviewing a skill — especially an HPSR, research, policy, evidence or
+  analysis skill — even if the user only says "make a skill", "help me
   build a skill", or is running skill-creator. Also use it as a standalone
   auditor: "check this skill", "is this skill defensible", "does this skill
-  have verifiers", "review my SKILL.md", "add the defensibility matrix". Not
-  for building a skill's substantive logic (skill-creator's job) — this adds
+  have a critic step", "review my SKILL.md", "add the defensibility matrix". Not
+  for a skill's substantive logic (skill-creator's job) — this adds
   the governance the report requires.
 ---
 
@@ -55,14 +55,14 @@ technically impressive output that fails this test should not be relied upon.*
 A skill is defensible when it makes its own outputs pass that test by
 construction. That is the bar for both modes.
 
-## The rubric — ten checks
+## The rubric — eleven checks
 
 Full criteria, "what good looks like", and the exact injection for each are in
-`references/skill-rubric.md`. The first four are the ones the user asked for by
-name and are **mandatory** for any skill that produces a consequential output;
+`references/skill-rubric.md`. Five are **mandatory** for any skill that
+produces a consequential output — 1, 2, 3, 4 and 11 (adversarial critique);
 the rest are strongly expected and become mandatory as stakes rise. Scale the
 demand to the skill: a puzzle-builder does not need a non-use gate; a
-qualitative-analysis or policy-brief skill needs all ten.
+qualitative-analysis or policy-brief skill needs all eleven.
 
 1. **Documented process / audit trail.** The skill logs its own work as it
    goes — prompts/decisions, sources, model name-version-date, and human
@@ -106,6 +106,23 @@ qualitative-analysis or policy-brief skill needs all ten.
     processing, the skill can decline and write a short non-use record rather
     than proceed. A skill that can decline is more defensible than one that
     cannot. (§1.7.)
+11. **Adversarial critique before the output moves.** *(mandatory)* A
+    separate, **read-only** reviewer judges the work methodologically —
+    inherited framing, smoothed disagreement, missing knowledge, inference
+    passed off as extraction, an audit log that doesn't support the output —
+    *before* the output moves to the next stage or reaches the user. Not a
+    second verification pass: check 2 asks whether the source says this, check
+    11 asks whether the work is sound. Findings are then *routed*, not
+    absorbed: mechanical fixes done, evidence gaps sent back for a logged
+    search, judgement calls escalated to a human, the rest stated as
+    limitations — every one recorded in a ledger, and a verdict of "human
+    decision required" honoured rather than routed around. Use
+    `assets/critique-step.md` and `scripts/critique_ledger.py`. (§1.5
+    manufactured consensus; §1.6 commitment 2; §3.2.3 verify before it moves.)
+
+Numbering note: 11 is last because it was added last. Operationally it belongs
+between 3 and 4 — the critique runs, then the defensibility close reports what
+it found.
 
 ## Build mode — how to inject
 
@@ -114,8 +131,9 @@ Don't bolt a governance essay onto the front; weave each check into the place
 it belongs, and explain *why* in one line so the skill's future reader (a
 model) understands the intent rather than obeying rote:
 
-- Put checks 1, 2, 3, 8 into the skill's **workflow steps** (a verification
-  phase, an audit-log instruction, a drift-triage step, gate points).
+- Put checks 1, 2, 3, 8, 11 into the skill's **workflow steps** (a verification
+  phase, an audit-log instruction, a drift-triage step, gate points, and a
+  critique gate before the output moves).
 - Put checks 5, 6, 7, 10 into the skill's **framing and intake** (what it
   surfaces to the user, what it refuses).
 - Put check 4 and check 9 into the skill's **output/deliverable** section —
@@ -127,6 +145,22 @@ model) understands the intent rather than obeying rote:
 - Prefer bundling a small verifier script in the skill over asking the model
   to "verify carefully". A script the skill runs is structural; a reminder is
   not. `references/skill-rubric.md` shows the pattern.
+- Wire the **critique gate** with a real separation, not an instruction to be
+  self-critical. Paste `assets/critique-step.md` and pick the strongest wiring
+  the skill's environment supports: call the `hpsr-critic` subagent where the
+  `hpsr-research-team` plugin is installed; otherwise spawn a read-only critic
+  with the bundled instruction; otherwise run the degraded single-session pass
+  — which must label itself degraded in the output. A skill that asks the
+  producing agent to review its own work has not passed check 11, and saying so
+  plainly is more useful than a gate that reads as one.
+- Wire what happens **after** the critique, or it is a report rather than a
+  gate: route each finding (mechanical / retrieval / judgement / limitation /
+  rejected), remediate with *targeted edits rather than a regeneration*, bound
+  the re-critique to one or two rounds, and put `critique_ledger.py --check` in
+  the skill's release step so an undispositioned critique cannot ship. State
+  the classification asymmetry in the skill itself: when the route is unclear,
+  escalate — misrouting a judgement call as mechanical is the error that costs
+  something.
 
 Then hand back to skill-creator for its normal test/eval loop. When you finish,
 tell the user which checks you added, which you judged not-applicable and why,

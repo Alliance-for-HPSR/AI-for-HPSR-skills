@@ -44,7 +44,7 @@ that derives its validity from them, belong to the humans.
   with sourced positions, the argument landscape, engagement options with
   assumptions, and an explicit list of `INFERRED` items needing human
   confirmation before any real-world use.
-- Append to `AUDIT_LOG.md` **as you go**: scoping decisions, sources per
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: scoping decisions, sources per
   position, inferences made, model name/version, run date.
 
 ## Final message back to the PI

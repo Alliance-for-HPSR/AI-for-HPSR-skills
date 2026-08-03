@@ -53,6 +53,15 @@ After generating `prisma.svg`, check it:
   its tallest box, so exclusion-reason boxes can't overlap or clip regardless of
   how many reasons there are, but still eyeball the render.
 
+## The failure mode has moved
+Fabrication is largely solved for this skill — retrieved DOIs are real. The live
+risk is now **whether the numbers describing the work describe the work**:
+provenance, matching, arithmetic, and universe definitions. That is what
+`scripts/preflight.py` enforces (computed PRISMA that reconciles, no unearned
+"complete", the extraction table present, verification actually run) — the same
+infrastructure weight fabrication-checking used to get, pointed where the risk
+actually is now.
+
 ## Disclose
 State in the AI-use disclosure what was verified and how: extraction sample size,
 fraction, and agreement/mismatch rate; that key claims were spot-checked against

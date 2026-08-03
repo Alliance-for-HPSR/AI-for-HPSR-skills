@@ -3,14 +3,14 @@
 
     python audit_skill.py PATH        # PATH is a skill folder or a .skill zip
 
-For each of the ten checks it reports present / partial / absent with the
+For each of the eleven checks it reports present / partial / absent with the
 evidence lines it matched. It sees words and structure, not whether a check
 actually bites — every partial/absent and a sample of present need a human's
 eyes. In the spirit of the report's own verification: this tells you where to
 look; it does not decide.
 
-Exit code is 0 unless a MANDATORY check (1-4, plus 8 for agentic skills) is
-absent, in which case it is 1 — so the script can gate a build.
+Exit code is 0 unless a MANDATORY check (1-4 and 11, plus 8 for agentic
+skills) is absent, in which case it is 1 — so the script can gate a build.
 """
 import argparse
 import io
@@ -124,6 +124,23 @@ def build_checks():
             return find(t, r"[^\n]*(non-use|decline|appropriate use)[^\n]*")
         return None
 
+    def s_critique(t, n):
+        # Wants an INDEPENDENT, read-only critique that runs before the output
+        # moves. A self-review instruction is deliberately only a weak match:
+        # that is the anchoring failure the check exists to break.
+        named = re.search(r"hpsr-critic|critique gate|adversarial (review|critic|critique)|"
+                          r"critique-step|independent (methodological )?review", t, re.I)
+        separate = re.search(r"no write access|read-only (review|critic|agent)|"
+                             r"cannot (edit|alter|fix)|separate reviewer|"
+                             r"independent reviewer|subagent", t, re.I)
+        timing = re.search(r"before (the |any |this )?(substantive )?output[^\n]{0,60}"
+                           r"(move|reach|deliver|release)|before it (moves|ships)|"
+                           r"before the output moves", t, re.I)
+        if named and (separate or timing):
+            return find(t, r"[^\n]*(hpsr-critic|critique gate|adversarial (review|critic|critique)|"
+                           r"independent (methodological )?review)[^\n]*")
+        return None
+
     return [
         ("audit_trail", "1. Documented process / audit trail", True, s_audit, r"document|logging|\blog\b"),
         ("verifiers", "2. Verifiers in place (verification ladder)", True, s_verify, r"verif\w+"),
@@ -135,6 +152,8 @@ def build_checks():
         ("oversight", "8. Proportional oversight and gates", False, s_gates, r"gate|oversight|checkpoint"),
         ("disclosure", "9. Disclosure", False, s_disclose, r"disclos"),
         ("nonuse", "10. Appropriateness / non-use gate", False, s_nonuse, r"decline|non-use|appropriate"),
+        ("critique", "11. Adversarial critique before output moves", True, s_critique,
+         r"critic|critique|adversarial|red[- ]team|self-review"),
     ]
 
 

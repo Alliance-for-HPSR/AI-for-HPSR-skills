@@ -172,6 +172,16 @@ signs off on the set — curation is their call to own
 in `AUDIT_LOG.md`.
 
 ### 7. Deliver
+**Preflight first — artefacts are preconditions, not instructions.** The checks
+above only count if they ran; this gate refuses the build otherwise:
+```
+python scripts/preflight.py entries.json --run-dir .
+```
+It BLOCKS unless `annotate.py --check` passes (completeness, links, provenance,
+read levels, HPSR insight), the `verify.py` sample actually ran (its `verified`
+fields filled, not "outstanding"), snowballing ran or is declared skipped, and
+`AUDIT_LOG.md` exists. If it blocks, run the missing tool — don't write prose in
+its place. Only on PASS:
 ```
 node scripts/build_docx.js entries.json annotated-bibliography.docx "<Title>" "<Subtitle>"
 python scripts/build_xlsx.py entries.json annotated-bibliography.xlsx --log search_log.jsonl --title "<Title>"

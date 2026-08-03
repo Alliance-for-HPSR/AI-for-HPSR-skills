@@ -108,3 +108,15 @@ for extraction (a live test confirmed a real browser reaches IRIS records that
 403 server-side requests). This is for legitimate one-off retrieval of a specific
 open-access document — not bulk scraping, and never solving a CAPTCHA. If it can't
 be reached, keep the item at abstract/summary level and flag it.
+
+
+## Matching and recall (calibration lesson)
+
+Grey literature is where recall is weakest, and DOI-first matching hides it: agency
+reports have no DOI, so a DOI-keyed dedupe scores grey near zero. **Match grey by
+its own key** — issuing agency / URL host + year + document type (and title
+similarity), not DOI. For a curated bibliography this matters at selection: a light
+single grey pass recovers only a small fraction of the grey corpus, so for
+grey-heavy or entity-scoped topics weight the grey arm heavier (per-agency site
+searches, the institutional sub-layer, the Scholar opt-in) rather than treating one
+pass as done.

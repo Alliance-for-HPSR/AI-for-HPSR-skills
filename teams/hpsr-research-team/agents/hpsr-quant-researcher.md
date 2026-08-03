@@ -86,7 +86,7 @@ intake, not in a footnote.
 - `quant-findings.md` — each finding with its number, uncertainty, the
   script that produced it, and data provenance. Limitations section
   mandatory, including exclusions.
-- Append to `AUDIT_LOG.md` **as you go**: data sources with vintage,
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: data sources with vintage,
   definitional decisions with reasons, checks performed and their results,
   model name/version, run date.
 

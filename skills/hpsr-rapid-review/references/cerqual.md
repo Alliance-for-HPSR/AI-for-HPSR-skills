@@ -25,10 +25,36 @@ Assess the four CERQual components and record the evidence and the judgement:
    adequacy — weigh richness, not just number.
 4. **Relevance** — how well the contributing studies match the review question's
    population, setting, and phenomenon.
+5. **Source independence** — *are the contributing sources actually independent, or
+   do they trace back to the same authors, institutions, or advocacy community?*
+   Coherence-based rating rewards a premise that is repeated, and in many HPSR
+   fields the literature is substantially written by the actors it describes (NPHI
+   work by NPHI advocates, programme evaluations by implementers). Agreement among
+   non-independent sources is not evidence of robustness — it can be one claim
+   echoed. Where independence is low, coherence counts for less and the rating comes
+   down.
 
 Then give an **overall confidence rating** — high / moderate / low / very low —
 with a one-line rationale naming the components that drove it. Anchor each
 component in the contributing studies so the rating is traceable to source.
+
+## Two hard invariants
+
+These are not judgement calls; they are checked at the critic pass and the gate.
+
+- **No key message may state more strongly than the limitations section allows.**
+  If the limitations say the evidence is thin, advocacy-dominated, or
+  context-specific, the key message cannot read as a confident general claim.
+  Confidence drifts upward exactly where evidence is thinnest — the highest rating
+  is the one to distrust. Read every key message against the limitations before
+  shipping; harden the message *down* to the limitations, never the reverse.
+- **A distributional claim built on a fixed entity list may not carry a rating.**
+  When the scope purposively fixed the set of entities (e.g. seven named agencies,
+  chosen for reasons unrelated to prevalence), any claim about how something is
+  *distributed in the world* ("most X are in region Y") is an artefact of the
+  sampling frame, not a finding. Qualify it structurally ("among the agencies in
+  scope…") and **block it from carrying a confidence rating** — a rating would
+  dress a sampling artefact as evidence. See `references/scope.md`.
 
 ## Keep it honest
 - Every rating carries its reasoning and its evidence trail; no bare scores.

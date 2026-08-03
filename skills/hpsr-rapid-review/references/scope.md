@@ -89,6 +89,17 @@ is transparent.
    resource reason, and declare it as a shortcut. A human as true second reviewer
    strengthens either. See `screening-protocol.md`.
 
+**Entity-scoped reviews — condition the frame.** If the question fixes a
+*named set of entities* (specific agencies, programmes, countries, products), record
+the list in `scope.json` and carry a standing rule into synthesis: **distributional
+claims about the wider world are artefacts of that list, not findings.** If seven
+agencies were chosen and most are in one region, "most X are in that region" is a
+statement about the sampling frame. Qualify such claims structurally ("among the
+agencies in scope…") and block them from carrying a confidence rating
+(`references/cerqual.md`). A caveat the protocol or benchmark already contains — like
+"this skew is an artefact of purposive sampling" — must survive into the findings,
+not be silently dropped.
+
 4. **Scope limits (declared shortcuts).** Date range — **default is no
    restriction** (a date cap is a human reading-volume economy; for an AI it just
    drops foundational older work). Restrict only when recency is substantively the

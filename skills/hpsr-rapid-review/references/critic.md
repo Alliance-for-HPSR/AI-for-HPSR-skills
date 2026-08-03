@@ -40,6 +40,18 @@ Things the self-checks structurally cannot see:
   or units.
 - **Appraisal that was named but not applied**, or applied to the wrong design.
 - **PRISMA numbers that don't reconcile** with the text.
+- **Key messages harder than the limitations.** Read each key message against the
+  limitations section — no message may claim more certainty or generality than the
+  limitations allow (a hard invariant, `references/cerqual.md`).
+- **Distributional claims on a fixed entity list carrying a rating.** If the scope
+  fixed the entity set, a "most X are in Y" claim is a sampling artefact — it must be
+  structurally qualified and must not carry a confidence rating.
+- **Confidence pitched highest where evidence is thinnest / least independent.**
+  Check whether the top-rated finding rests on few, non-independent, advocacy-adjacent
+  sources — that is where over-rating hides.
+- **A self-check masquerading as verification.** If a "verification" re-ran the same
+  system on the same inputs to re-assert its own decisions (e.g. re-screening from
+  titles with the cause pre-assigned), it is not a check — flag it as one.
 
 ## How to run it
 

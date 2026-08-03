@@ -128,7 +128,7 @@ changes that would most improve usability. File it as
   `dissemination-plan.md` (options with owners; nothing scheduled), and
   `gaps-and-choices.md` (rounded-down claims, flagged sentences, disclosure
   wording proposed).
-- Append to `AUDIT_LOG.md` **as you go**: audiences and formats agreed,
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: audiences and formats agreed,
   message architecture decisions, connector actions taken (imports, edits,
   exports — never publishes), claims flagged, model name/version, run date.
 

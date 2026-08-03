@@ -108,3 +108,16 @@ for extraction (a live test confirmed a real browser reaches IRIS records that
 403 server-side requests). This is for legitimate one-off retrieval of a specific
 open-access document — not bulk scraping, and never solving a CAPTCHA. If it can't
 be reached, keep the item at abstract/summary level and flag it.
+
+
+## Matching and recall (calibration lesson)
+
+Grey literature is where recall is weakest, and DOI-first matching hides it: agency
+reports have no DOI, so a DOI-keyed dedupe/recall check scores grey near zero and
+calls the gap a coverage artefact. **Match grey by its own key** — issuing
+agency/URL host + year + document type (and title similarity) — not by DOI. And
+weight retrieval accordingly: for grey-heavy or entity-scoped questions the grey arm
+needs *more* passes than the database arm, not fewer — per-agency site searches, the
+institutional sub-layer, and the Scholar opt-in — because a light single grey pass
+recovers a small fraction of the grey corpus. Report grey recall separately from
+peer-reviewed recall; a blended number flatters the weak arm.

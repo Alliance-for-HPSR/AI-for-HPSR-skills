@@ -1,33 +1,47 @@
-# Agent teams
+# hpsr-research-team plugin
 
-An agent team is several skills and agents with defined roles and, critically, separated permissions — a checker that cannot edit what it checks, a retriever that cannot draw conclusions, a writer that cannot reach the web. Where a skill makes one behaviour structural, a team makes *checking* structural, by giving the reviewer standing that the author cannot quietly revoke.
+An AI-assisted HPSR research team, packaged for Claude Cowork and Claude
+Code. Built in 2026 following the
+AI-for-HPSR report's defensibility disciplines: human-owned framing, audit
+trails, verification before hand-off, preserved disagreement, and
+defensibility closes on every deliverable.
 
-That separation is a property of the system running the team, not of the instructions. A team pasted into a model that runs everything in one context loses precisely the thing that makes it worth having: an agent that could edit the work it was asked to criticise is not an independent check, however carefully it is instructed.
+## What's inside
 
-## `hpsr-research-team`
+- **`skills/hpsr-team/`** — the PI protocol. Triggers when you bring a
+  research question; coordinates the agents, enforces the three human gates
+  (framing, codebook approval, final sign-off), and requires the audit log.
+- **`agents/`** — 14 specialists: librarian, country analyst, qualitative
+  and quantitative researchers, systems scientist, policy analyst,
+  fact-checker, critic, ethics screener, synthesis writer, dataviz expert,
+  comms specialist. Verification roles are read-only by design; the
+  synthesis writer has no web access by design.
+- **`mcp/hpsr-literature.cjs`** — self-contained literature MCP server
+  (no npm install needed; requires Node 18+): Europe PMC search + full
+  text, PubMed search + abstracts, OpenAlex search + citation snowballing,
+  WHO IRIS search + item metadata/PDF links.
 
-**Version 0.6.0 · Available, in active development**
+## Install
 
-A principal-investigator protocol coordinating fourteen specialist agents, packaged as a plugin.
+- **Cowork:** share/open the `.plugin` file and accept the install prompt.
+- **Claude Code:** unzip into a plugin directory and install per your
+  marketplace/plugin setup, or copy `agents/` into a project's
+  `.claude/agents/` and register `mcp/hpsr-literature.cjs` in `.mcp.json`
+  for a plugin-less setup.
 
-The protocol triggers when someone brings a research question, sequences the agents, enforces three human gates — framing, codebook approval, final sign-off — and requires an audit log. The agents cover evidence retrieval, country and health-system context, qualitative and quantitative analysis, health economics, systems thinking, policy and stakeholder analysis, fact-checking, adversarial critique, ethics screening, synthesis, data visualization and communications. It ships with an MCP server for literature retrieval across Europe PMC, PubMed, OpenAlex and WHO IRIS.
+Optional environment variables for the MCP server: `NCBI_API_KEY` (higher
+PubMed rate limits), `OPENALEX_MAILTO` (OpenAlex polite pool).
 
-Two design decisions are worth understanding before running it, because they are the point rather than the packaging.
+## Optional companions
 
-**Verification roles are read-only.** The fact-checker and the critic can read everything and write nothing. Their findings come back as claims for a person to act on, and cannot silently alter the work they reviewed.
+Agents use these when installed, and degrade gracefully when not:
+`causal-loop-diagram`, `aiim-matrix`, `argument-map`, `qualitative-coding`,
+`hpsr-rapid-review`, `dataviz`, `pptx`, `docx` skills, plus your
+organization's own house-style/brand skills (name them in briefs — the
+team is organization-neutral); Canva and Descript connectors (comms specialist);
+Epistemonikos and Google Scholar are driven through the browser (no API).
 
-**The synthesis writer has no web access.** It can draw only on what is already in the run folder, so it cannot introduce a source that has not been through retrieval and verification.
+## Accountability
 
-### What it cannot do
-
-It does not make a run correct. It makes the run inspectable, and it makes disagreement between agents visible rather than settled in private.
-
-Every agent in it is the same kind of system, so the agents share blind spots. A fact-checker and a drafter that agree may be agreeing because they were built the same way, not because the claim is sound. The human gates exist because that residual risk cannot be engineered away, only handed to a person.
-
-Version 0.6.0 means what it says. It has been used on real work — including an adversarial review of the report that produced it, which found three critical problems in a draft that had already passed several checks — but it is not finished, and the agent definitions will change.
-
-### Requirements
-
-A system that supports plugins, agent definitions and per-agent tool permissions. Without those, the agent instructions can still be read and used as method statements, but the separation of duties is gone, and with it the reason to prefer a team over a single skill.
-
-Node is required for the literature MCP server. The agent files are plain markdown and can be read, adapted or reused independently.
+Deliverables end with the seven-question defensibility close; accountability
+always names a person, never an agent.

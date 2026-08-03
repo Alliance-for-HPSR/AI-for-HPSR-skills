@@ -61,6 +61,14 @@ proceeds (frame, model/version/date, each round's searches, gate decisions, what
 the critic found), that is the audit trail: what was searched, where each entry
 came from, what its annotation rests on, and what was decided by whom.
 
+## Build gate (artefacts as preconditions)
+
+The completeness and verification checks are enforced, not just recommended:
+`scripts/preflight.py` refuses to build the deliverables unless `annotate.py
+--check` passes, the verification sample actually ran (not "outstanding"),
+snowballing ran or is declared skipped, and `AUDIT_LOG.md` exists. If it blocks,
+the fix is to run the missing tool — not to write prose in its place.
+
 ## Verification — two levels
 
 Verification is deliberately two *different* kinds of check, because a skill

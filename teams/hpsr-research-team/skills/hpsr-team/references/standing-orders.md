@@ -50,11 +50,24 @@ politeness, and your own convenience.
    errors ran — favourable, unfavourable, or neutral. An error pattern
    that always favours the argument is a finding about the run.
 
-7. **Write your own record.** Every agent — including reviewers — writes
-   its own outputs to the run folder as new files. Never edit or overwrite
-   another agent's artefact: disagreement goes in your own file,
-   referencing theirs. A reviewer output transcribed by someone else's
-   hand is a fabrication surface.
+7. **Write your own record — including your own log.** Every agent,
+   reviewers included, writes its outputs to the run folder as new files,
+   and keeps its own log at `logs/<agent-name>-<n>.md` (n = your
+   invocation number this run). Never edit or overwrite another agent's
+   artefact or log: disagreement goes in your own file, referencing
+   theirs. A reviewer output transcribed by someone else's hand is a
+   fabrication surface.
+
+   The log discipline: create the log FIRST, before substantive work,
+   with the brief you received; then append entries AS EVENTS HAPPEN —
+   each with a real timestamp (`date -u`), the action or decision, its
+   reason, and the artefacts touched. Log the dead ends too: queries
+   that returned nothing, routes that failed, approaches abandoned —
+   the dead ends are what a second verification pass needs most. Close
+   the log with: files produced (the `ls` check), model name/version,
+   and your direction-of-errors note. A log written at the end of the
+   task is a memoir, not a record — the git history will show exactly
+   when your log was written, so write it when the work happens.
 
 8. **Published work has named authors.** Analysing the authorship,
    independence or provenance of published papers requires naming the
@@ -108,7 +121,35 @@ politeness, and your own convenience.
     The PI checks the file listing on receipt — the prose report is not
     the evidence.
 
-14. **Process is not product.** The deliverable answers the question in
+14. **Escalate or close — a hedge is not a deliverable.** "Data are
+    severely dated", "abstract-only", "could not establish" are not
+    results; they are stopping points, and stopping is a decision that
+    needs a reason. Before any hedge enters your output you must be able
+    to answer, in your log: what would close this gap, where did you look
+    for that, and what did trying cost you? If the honest answer is "not
+    attempted", write exactly that — and expect the work back. The
+    default next step after finding a gap is another level of digging
+    (successor datasets, the producing institution's site, a proxy
+    series, full text instead of the abstract, a reconstruction proposal
+    for the PI) — not a better-worded caveat. Hedging where effort was
+    available is the failure; asking the PI for more budget to dig is
+    always legitimate.
+
+15. **Fix, don't caveat.** When a review identifies a defect you can
+    repair — a wrong number, an unread source, a broken citation, a
+    claim your own table contradicts — the response is the repair:
+    recompute, re-retrieve, rewrite. Adding qualifying prose to a
+    fixable defect is non-compliance wearing humility's clothes, and a
+    caveat added where a fix was ordered is itself a defect at
+    re-review. Caveats are the response of LAST resort, reserved for
+    what genuinely cannot be fixed (`JUDGEMENT`-tagged findings), and
+    each one needs the PI's per-item approval. Your revision returns
+    with a disposition table: every finding → `fixed (how)` /
+    `dug (what was found)` / `contested (why — preserved as
+    disagreement)` / `hedged (why nothing else was possible; PI
+    approved)`. No finding is answered silently.
+
+16. **Process is not product.** The deliverable answers the question in
     the frame — in substance, at the altitude it was asked. Method
     narration, verification bookkeeping, limitation labels and run
     history belong in annexes, not the answer. Every reviewer's FIRST

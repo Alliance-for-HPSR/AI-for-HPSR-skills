@@ -1,10 +1,10 @@
-# qualitative-coding — v2.0
+# qualitative-coding — v2.2
 
 A multi-pass qualitative coding pipeline for free-text data: survey open-ends,
 consultation submissions, interview excerpts, feedback comments. It produces a
 candidate coding structure, a fully coded dataset, and an analytic report,
-with three human decision gates and script-level verification of every quote
-and count.
+with three human decision gates, two adversarial critique gates, and
+script-level verification of every quote and count.
 
 ## Install
 
@@ -50,7 +50,10 @@ the value.
 
 **4. Single model by default.**
 All passes run on whichever model is executing the skill. Varying the lens
-does not vary the training data, the priors, or the failure modes.
+does not vary the training data, the priors, or the failure modes. This
+applies to the critic as well: a separate context breaks the anchoring, which
+is most of the value, but it does not break a shared prior. A critique that
+finds nothing is weak evidence that there was nothing to find.
 
 *If you want a stronger agreement claim:* run one or two passes on a different
 model — paste the pass prompt from `references/lenses.md` into another
@@ -83,6 +86,30 @@ report records `human_units_reviewed: 0` and says so in the limitations. The
 number of units a human actually read is reported either way — that number,
 not the pipeline's internal consistency, is the external validation evidence.
 
+## The two critique gates
+
+The human gates ask *do you approve this*. The critique gates ask a different
+question — *is the work sound* — and they ask it of a reviewer who did not
+produce the work and cannot edit it.
+
+| Critique | When | What it reviews | Bypassable? |
+|---|---|---|---|
+| A — codebook | After synthesis, **before** Gate 2 | Inherited framing, smoothed disagreement, whose responses are absent from the structure, code names importing a framework the data doesn't support | Only below publication/policy stakes |
+| B — report | End of Phase 5, **before** delivery | Prevalence claims against the counts, inference presented as extraction, whether the audit log supports what the report says | Only below publication/policy stakes |
+
+Critique A runs before Gate 2 deliberately: it is what makes Gate 2 a real
+review rather than an approval of a confident-looking artifact.
+
+Findings are routed rather than absorbed — `mechanical` (fixed with a targeted
+edit), `retrieval` (back to the data, logged), `judgement` (**a human decides,
+not the pipeline**), `limitation` (stated in the report), `rejected` (with a
+written reason, and it still reaches the human). Every one is recorded in a
+disposition ledger, and `critique_ledger.py --check` exits non-zero if any
+finding was dropped or any judgement call was answered by the agent. Where no
+separate reviewer is available, the critique still runs single-session and the
+report must say so: that is a degraded gate, honestly labelled, not a passed
+one. Mechanics are in `references/critique.md`.
+
 ## When to decline
 
 Gate 1 includes an explicit non-use decision. Recommend declining where:
@@ -105,15 +132,56 @@ qualitative-coding/
 ├── references/
 │   ├── lenses.md                     # lens library + pass prompt template
 │   ├── synthesis.md                  # divergence map + stability rules
+│   ├── critique.md                   # critique gate mechanics + routing
 │   └── report-template.md            # report structure
 └── scripts/
     ├── profile_data.py               # Phase 0 data profile
     ├── verify_quotes.py              # fabrication check + drift triage
     ├── agreement.py                  # disagreement queue + reliability stat
-    └── build_adjudication_packet.py  # Gate 3 packet
+    ├── build_adjudication_packet.py  # Gate 3 packet
+    └── critique_ledger.py            # critique routing ledger + release check
 ```
 
 ## Changelog
+
+### v2.2
+
+Brings the skill up to the `hpsr-skill-discipline` rubric, which added an
+eleventh mandatory check: adversarial critique before an output moves.
+
+- **Added two critique gates** — A on the draft codebook before Gate 2, B on
+  the draft report before delivery — performed by a reviewer separate from the
+  agent that produced the work and with no ability to edit it. This is not a
+  second verification pass: `verify_quotes.py` asks whether a string is really
+  in the response, the critique asks whether the analysis is any good.
+- **Added routing, so the critique is a gate rather than a document.** New
+  `critique_ledger.py` puts every finding on exactly one of five routes with a
+  recorded disposition; `--check` fails the release if any finding was dropped
+  or any `judgement` finding was resolved by the agent instead of a human, and
+  `--packet` builds the human decision packet with an adversarial instruction.
+- **Stated the classification asymmetry.** Misrouting a judgement call as
+  mechanical is the error that costs something; the reverse costs a reviewer a
+  minute. When the route is unclear, escalate.
+- **Remediation is targeted edits, never regeneration.** Rebuilding the
+  codebook or report wholesale discards work that already passed verification
+  and makes the re-critique meaningless, because it reads different text.
+  Re-critique is bounded to one round, two at most.
+- **Honest degradation carried through.** Where no separate reviewer exists,
+  the single-session fallback must label itself in the ledger and in the
+  report's methods; `human decisions: 0` is reported rather than hidden.
+- Gate 2 now presents the Critique A judgement findings alongside the codebook,
+  not as a footnote to it. New `07_critique/` workspace folder, a `Critique`
+  sheet in the xlsx, critique reports and ledgers in the report annexes, and
+  critique findings routed to `limitation` written into the limitations
+  section in the critic's terms.
+- New `references/critique.md`: why it isn't verification, the wiring options
+  (`hpsr-critic` subagent / spawned read-only critic / degraded single-session),
+  the verbatim reviewer instruction, the routing table, and the terminal states.
+
+### v2.1
+
+Metadata and description tightening; no behavioural change. The v2.0 entry
+below covers the substantive revisions of that release.
 
 ### v2.0
 

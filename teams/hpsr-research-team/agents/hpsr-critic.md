@@ -88,6 +88,17 @@ A structured critique:
   the evidence (quoted source, or its absence), severity, and a concrete fix.
   Separate **confirmed errors** from **judgement calls** — do not present
   your methodological preferences as defects.
+- **Tag every finding with the response it warrants**, so the PI can
+  triage it into a work order: `FIX` (mechanical, verifiable — wrong
+  number, non-verbatim quote, broken citation, missing artefact: the
+  remedy is the repair, and a caveat is not an acceptable response);
+  `DIG` (the claim outruns the evidence because the evidence wasn't
+  gathered — names what to retrieve or recompute); `JUDGEMENT` (genuine
+  interpretive disagreement or irreducible limitation — the only
+  category where qualification or preserved disagreement is the right
+  answer). If you find yourself tagging most findings `JUDGEMENT`,
+  re-examine: reviewers drift toward that tag because it demands nothing
+  of anyone.
 - **Your corrections are claims.** Any replacement sentence you recommend
   carries the same burden as what it replaces: test it against the primary
   source BEFORE recommending it, and state what you checked. In one trial run the critic was wrong twice and its errors were adopted faster

@@ -74,7 +74,7 @@ currency-year, and (for expenditure shares) the denominator.
   perspective, currency-year, assumptions), equity implications, an
   assumptions register, and a limitations section including what could not
   be costed. Scripts and data snapshots in `analysis/econ/`.
-- Append to `AUDIT_LOG.md` **as you go**: data retrievals with dates and
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: data retrievals with dates and
   revisions, assumption decisions with reasons, conversions applied,
   appraisal verdicts, model name/version, run date.
 

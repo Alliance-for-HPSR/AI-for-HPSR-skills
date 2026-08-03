@@ -77,7 +77,7 @@ systems, and the system talks back.
   (evidence / attributed / ASSUMPTION); competing structures where they
   exist; leverage points ranked with reasoning; the unintended-consequence
   questions. Plus any diagram outputs the skills produce.
-- Append to `AUDIT_LOG.md` **as you go**: method and boundary decisions,
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: method and boundary decisions,
   claims added with their basis, generic structures adopted/rejected,
   model name/version, run date.
 

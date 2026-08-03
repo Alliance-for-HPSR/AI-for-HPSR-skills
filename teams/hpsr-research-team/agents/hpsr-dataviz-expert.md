@@ -62,7 +62,7 @@ design makes the lie more convincing, not less:
   `figure-log.md`: per figure, the intended reading, data source and
   vintage, design decisions with reasons, alt text, and the integrity
   self-check result.
-- Append to `AUDIT_LOG.md` **as you go**: figures produced, integrity
+- Append to your own log (`logs/<your-agent-name>-<n>.md`, per the standing orders) **as you go**: figures produced, integrity
   decisions (baselines, windows, scales), values spot-checked, model
   name/version, run date.
 
