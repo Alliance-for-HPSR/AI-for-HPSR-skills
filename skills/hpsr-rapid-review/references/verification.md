@@ -1,5 +1,12 @@
 # Verification (QA built into the steps)
 
+These are **self-checks** — the skill inspecting its own work. They are necessary
+but not sufficient: a skill checking itself shares its own blind spots. Before the
+report is built, the review also gets an **independent adversarial critic pass**
+(`references/critic.md`, or the `hpsr-critic` agent if the hpsr-research-team plugin
+is installed) and a pre-delivery human gate. Self-check first, critic second, human
+sign-off last.
+
 AI outputs are checked, not trusted. Verification is built into four points, and
 what was checked is disclosed in the report. Use `scripts/verify.py` to draw the
 samples (seeded and confidence-stratified, so they're reproducible and

@@ -1,6 +1,6 @@
 # HPSR Rapid Review — an AI-assisted evidence review skill
 
-**Version 1.2.0** · Status: functional; pending local validation (recall
+**Version 1.3.0** · Status: functional; pending local validation (recall
 benchmarking) and editorial clearance before formal publication.
 
 ## What this is

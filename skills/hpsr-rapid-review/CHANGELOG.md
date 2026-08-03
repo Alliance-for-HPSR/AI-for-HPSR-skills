@@ -2,6 +2,21 @@
 
 All notable changes to the HPSR Rapid Review skill.
 
+## 1.3.0
+
+Added an **independent adversarial critic pass** before the report is built —
+matching the annotated-bibliography skill and, because a review makes effect
+claims and confidence ratings decisions rest on, more important here. Prior
+verification was all self-checks (screening, extraction, claim spot-check, PRISMA
+QA); this adds a distinct level: a read-only critic that reads the findings,
+evidence table and sources (not the drafting rationale) and hunts for claims that
+outrun the evidence, over-pitched confidence ratings, answer-changing coverage
+gaps, false coherence, and PRISMA numbers that don't reconcile. It files
+`critique.md` verbatim (ships in the appendix); mechanical findings are implemented
+and re-checked; judgement findings go to a new **pre-delivery human gate (Gate 3)**
+before the report is assembled. Delegates to the hpsr-research-team plugin's
+`hpsr-critic` when installed.
+
 ## 1.2.0
 
 From benchmarking against a gold-standard review (database-only recall 13%,

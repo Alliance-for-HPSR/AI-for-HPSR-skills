@@ -250,7 +250,35 @@ the user explicitly asks for an unattended first pass.
    asserting transferability. The skill organizes the evidence; the user judges
    whether it generalizes.
 
-10. **Report — always produce a document, not just a chat reply.** Assemble the
+10. **Independent critic pass + pre-delivery gate — before you build the report.**
+    The self-checks in `references/verification.md` are the skill checking its own
+    work. Before the report is assembled, run one check of a *different* kind: an
+    **independent adversarial critic pass** (`references/critic.md`), from the
+    findings, evidence table, confidence ratings and sources only — not the
+    reasoning that produced them. It hunts for what the self-checks can't: claims
+    that outrun their evidence, confidence ratings pitched too high, coverage gaps
+    that would move the answer, false coherence and suppressed disagreement, and
+    PRISMA numbers that don't reconcile. It files `critique.md` **verbatim** (it
+    ships in the search appendix). **If the hpsr-research-team plugin is installed,
+    delegate to `hpsr-critic`.**
+
+    Then route by kind — **don't just implement everything and ship**:
+    *mechanical / clear-cut findings* (a PRISMA count that doesn't reconcile, a
+    retracted study still cited, an effect size missing its direction/units, a
+    claim overreaching its read level, an appraisal named-but-not-applied) —
+    implement, **re-run the relevant self-check on what changed**, and log it;
+    *judgement findings* (a confidence rating the critic thinks too high, a coverage
+    gap that may change the answer, a disputed generalization) — **do not auto-fix**;
+    they change what the review *concludes*, which is the team's call, so they go to
+    the user. Run the fix-and-recheck cycle **once**, then send anything open on.
+
+    → **GATE 3 (pre-delivery): show the user the read-level and confidence picture,
+    the critic's verbatim findings and what was done about each (the mechanical
+    fixes made, the judgement findings still open), and any coverage gap you
+    couldn't resolve. Get their sign-off before building the report.** Record it in
+    the AI-use disclosure. Not a laundered "critic ran, all clear."
+
+11. **Report — always produce a document, not just a chat reply.** Assemble the
     report as a **Word `.docx`** (Alliance/WHO deliverables are Word — colleagues
     edit, comment, and track-change them), via the docx skill, using
     `references/report-template.md`.
@@ -287,7 +315,8 @@ A rapid review is not a chat reply. Every completed run delivers, as files:
 5. **A search log** (`searchlog.py`, CSV) — every executed search with its
    effective query, filters/sort, total hit count, and date; the auto-recorded
    audit of what was actually searched.
-6. **A search appendix / audit trail** — the search log plus per-source counts,
+6. **A search appendix / audit trail** — the search log, the critic's verbatim
+   `critique.md`, plus per-source counts,
    dedupe, and the screening log — embedded in the report and available as JSON
    (`merged.json`, `map.json`, `prisma.json`, `screening_log.json`).
 
