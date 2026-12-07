@@ -3,14 +3,15 @@
 
     python audit_skill.py PATH        # PATH is a skill folder or a .skill zip
 
-For each of the eleven checks it reports present / partial / absent with the
+For each of the thirteen checks it reports present / partial / absent with the
 evidence lines it matched. It sees words and structure, not whether a check
 actually bites — every partial/absent and a sample of present need a human's
 eyes. In the spirit of the report's own verification: this tells you where to
 look; it does not decide.
 
-Exit code is 0 unless a MANDATORY check (1-4 and 11, plus 8 for agentic
-skills) is absent, in which case it is 1 — so the script can gate a build.
+Exit code is 0 unless a MANDATORY check (1-4 and 11; 8 for agentic skills;
+12 for skills that handle non-public material) is absent, in which case it is
+1, so the script can gate a build.
 """
 import argparse
 import io
@@ -141,9 +142,27 @@ def build_checks():
                            r"independent (methodological )?review)[^\n]*")
         return None
 
+    def s_data(t, n):
+        # Wants a classification against Table 3 (or equivalent) plus a stop rule.
+        classed = re.search(r"table 3|data class|class [1-5]\b|community-governed|"
+                            r"sensitive or high-risk|personal or identifiable", t, re.I)
+        stop = re.search(r"not suitable for entry|stop|refuse|do not (send|upload|process)|"
+                         r"no public AI tools|where (your|the) data go", t, re.I)
+        if classed and stop:
+            return find(t, r"[^\n]*(table 3|data class|class [1-5]\b|community-governed)[^\n]*")
+        return None
+
+    def s_coverage(t, n):
+        gap = re.search(r"whose knowledge|leaves out|visibility bias|well-indexed|"
+                        r"non-english|grey literature|under-represented|undigiti", t, re.I)
+        act = re.search(r"search|retriev|report (the )?(language|source)|source mix|coverage", t, re.I)
+        if gap and act:
+            return find(t, r"[^\n]*(whose knowledge|leaves out|visibility bias|non-english|grey literature)[^\n]*")
+        return None
+
     return [
         ("audit_trail", "1. Documented process / audit trail", True, s_audit, r"document|logging|\blog\b"),
-        ("verifiers", "2. Verifiers in place (verification ladder)", True, s_verify, r"verif\w+"),
+        ("verifiers", "2. Verifiers in place", True, s_verify, r"verif\w+"),
         ("drift", "3. Drift check (meaning, not fabrication)", True, s_drift, r"drift"),
         ("defensibility_close", "4. Defensibility close (seven questions)", True, s_defense, r"defensib"),
         ("disagreement", "5. Preserve disagreement", False, s_disagree, r"disagree|minority|consensus"),
@@ -154,6 +173,10 @@ def build_checks():
         ("nonuse", "10. Appropriateness / non-use gate", False, s_nonuse, r"decline|non-use|appropriate"),
         ("critique", "11. Adversarial critique before output moves", True, s_critique,
          r"critic|critique|adversarial|red[- ]team|self-review"),
+        ("data_class", "12. Data-class gate (Table 3)", False, s_data,
+         r"sensitive|personal data|confidential|privacy|data protection"),
+        ("coverage", "13. Whose knowledge is missing", False, s_coverage,
+         r"equity|bias|represent"),
     ]
 
 
@@ -164,6 +187,13 @@ def main():
     args = ap.parse_args()
 
     text, names = load_text(args.path)
+    # Signals that the skill takes in non-public (Table 3 class 2-5) material.
+    # Kept narrow on purpose: "patient" or "transcript" alone also appear in
+    # skills that only name stakeholder groups or public media.
+    personal = bool(re.search(r"interview transcript|transcripts? (of|from) interview|"
+                              r"patient (data|record)|personal data|identifiable (data|information)|"
+                              r"focus[- ]group|field notes|survey responses|"
+                              r"open[- ]ended responses|open-ends", text, re.I))
     agentic = bool(re.search(r"subagent|parallel|Workflow tool|agent\(\)|fan-out|unattended|spawn", text, re.I))
 
     checks = build_checks()
@@ -178,7 +208,7 @@ def main():
         else:
             verdict = "absent"
             ev = None
-        mandatory = mand or (key == "oversight" and agentic)
+        mandatory = mand or (key == "oversight" and agentic) or (key == "data_class" and personal)
         results.append({"check": label, "key": key, "mandatory": mandatory,
                         "verdict": verdict, "evidence": ev})
 
@@ -188,6 +218,7 @@ def main():
     report = {
         "path": args.path,
         "agentic": agentic,
+        "handles_non_public_material": personal,
         "score": round(score, 1),
         "max_score": len(results),
         "mandatory_absent": failed_mand,

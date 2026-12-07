@@ -23,12 +23,16 @@ already committed to the answer.
 
 1. **Separate reviewer.** The critique is not performed by the agent that
    produced the work. A model asked to review its own output reproduces its own
-   reasoning — the purest form of manufactured consensus (§1.5).
+   reasoning, the purest form of manufactured consensus. The report: AI "cannot
+   be the sole verifier of its own output" (Glossary), and Box 9 recommends "a
+   new session or a separate checking process".
 2. **No write access.** The critique returns as a report. It cannot edit,
    soften or silently repair the work it reviews. That separation is what makes
    it worth having.
-3. **Runs before the output moves**, not as a final polish after delivery
-   (§3.2.3: verification after circulation is correction).
+3. **Runs before the output moves**, not as a final polish after delivery.
+   Box 5: verification "needed to take place before writing rather than being
+   deferred to the final editing stage"; Box 9: "clear points for human review
+   before the work proceeds".
 4. **Disposition is recorded.** Every finding is logged with what was done
    about it — `accepted and fixed` / `accepted, not fixed, because…` /
    `rejected, because…`. A critique that can be silently discarded is not a
